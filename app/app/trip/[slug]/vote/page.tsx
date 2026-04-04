@@ -160,7 +160,9 @@ export default function VotePage() {
     return <div className="min-h-screen bg-yt-bg flex items-center justify-center"><div className="text-sm text-yt-text-muted">Trip not found</div></div>;
   }
 
-  const votedCount = votes.length;
+  const votedMemberIds = new Set(votes.map((v) => v.member_id));
+  const votedCount = votedMemberIds.size;
+  const allVoted = votedCount >= members.length;
 
   return (
     <div className="min-h-screen flex flex-col bg-yt-bg">
@@ -342,9 +344,16 @@ export default function VotePage() {
       <div className="bg-white border-t border-yt-border px-4 py-3">
         <div className="max-w-lg mx-auto">
           {isOrganizer && destinations.length >= 2 ? (
-            <Button onClick={handleConfirm} disabled={!selectedDest} className="w-full py-3 bg-yt-purple hover:bg-yt-purple-dark text-white font-medium rounded-btn active:scale-[0.97] transition-transform">
-              Confirm vote
-            </Button>
+            <>
+              <Button onClick={handleConfirm} disabled={!selectedDest || !allVoted} className="w-full py-3 bg-yt-purple hover:bg-yt-purple-dark text-white font-medium rounded-btn active:scale-[0.97] transition-transform disabled:opacity-50">
+                Confirm vote
+              </Button>
+              {!allVoted && (
+                <div className="text-xs text-yt-accent text-center mt-2">
+                  Waiting for all yaars to vote ({votedCount}/{members.length})
+                </div>
+              )}
+            </>
           ) : !isOrganizer ? (
             <Button onClick={handleVote} disabled={submitting || !selectedDest} className="w-full py-3 bg-yt-purple hover:bg-yt-purple-dark text-white font-medium rounded-btn active:scale-[0.97] transition-transform">
               {submitting ? "Submitting..." : member?.status === "voted" ? "Change my vote" : "Cast my vote"}

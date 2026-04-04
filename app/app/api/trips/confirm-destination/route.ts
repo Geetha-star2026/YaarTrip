@@ -27,14 +27,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Not authorized" }, { status: 403 });
   }
 
-  // Compute winner from actual votes in DB — no client bias
+  // Ensure all members have voted before confirming
+  const { data: members } = await supabase
+    .from("trip_members")
+    .select("id")
+    .eq("trip_id", trip_id);
+
   const { data: votes } = await supabase
     .from("destination_votes")
-    .select("destination_id")
+    .select("destination_id, member_id")
     .eq("trip_id", trip_id);
 
   if (!votes || votes.length === 0) {
     return NextResponse.json({ error: "No votes cast yet" }, { status: 400 });
+  }
+
+  const memberCount = members?.length || 0;
+  const votedMemberIds = new Set(votes.map((v) => v.member_id));
+  if (votedMemberIds.size < memberCount) {
+    return NextResponse.json(
+      { error: `Waiting for all yaars to vote (${votedMemberIds.size}/${memberCount})` },
+      { status: 400 }
+    );
   }
 
   // Tally votes
