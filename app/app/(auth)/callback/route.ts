@@ -1,10 +1,20 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
+// L-20: Allowed redirect paths to prevent open redirect attacks
+const ALLOWED_PATHS = ["/create", "/trip"];
+
+function isValidRedirect(path: string): boolean {
+  if (!path.startsWith("/")) return false;
+  if (path.startsWith("//")) return false;
+  return ALLOWED_PATHS.some((allowed) => path.startsWith(allowed));
+}
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const redirect = searchParams.get("redirect") || "/create";
+  const rawRedirect = searchParams.get("redirect") || "/create";
+  const redirect = isValidRedirect(rawRedirect) ? rawRedirect : "/create";
 
   if (code) {
     const supabase = await createClient();
@@ -14,6 +24,5 @@ export async function GET(request: Request) {
     }
   }
 
-  // Auth code exchange failed — redirect to login with error
   return NextResponse.redirect(`${origin}/login?error=auth_failed`);
 }

@@ -1,52 +1,118 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import { Suspense } from "react";
 
-export default function LoginPage() {
+function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
+
+  // L-13: Redirect if already authenticated
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) router.replace("/create");
+    });
+  }, [router]);
+
+  // L-12: Show error from callback redirect
+  useEffect(() => {
+    const err = searchParams.get("error");
+    if (err === "auth_failed") {
+      setError("Authentication failed. Please try again.");
+    }
+  }, [searchParams]);
+
+  // Cooldown timer for resend
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    const supabase = createClient();
-    const redirectTo = `${window.location.origin}/callback`;
+    const trimmedEmail = email.trim(); // L-04: Trim whitespace
 
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: redirectTo },
-    });
+    try {
+      const supabase = createClient();
+      const redirectTo = `${window.location.origin}/callback`;
 
-    setLoading(false);
+      const { error } = await supabase.auth.signInWithOtp({
+        email: trimmedEmail,
+        options: { emailRedirectTo: redirectTo },
+      });
 
-    if (error) {
-      setError(error.message);
-    } else {
-      setSent(true);
+      setLoading(false);
+
+      if (error) {
+        // L-16: User-friendly error messages
+        if (error.message.toLowerCase().includes("rate limit")) {
+          setError("Too many attempts. Please wait a few minutes.");
+        } else {
+          setError(error.message);
+        }
+      } else {
+        setEmail(trimmedEmail);
+        setSent(true);
+        setCooldown(60);
+      }
+    } catch {
+      // L-17: Network error handling
+      setLoading(false);
+      setError("Network error. Check your connection and try again.");
     }
+  }
+
+  function handleResend() {
+    setSent(false);
+    setCooldown(0);
+  }
+
+  function handleChangeEmail() {
+    setSent(false);
+    setEmail("");
+    setError(null);
+    setCooldown(0);
   }
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-yt-bg">
       <Card className="w-full max-w-sm p-6 bg-white border-yt-border">
+        {/* L-14: Logo linking to home */}
         <div className="text-center mb-6">
-          <h1 className="text-xl font-semibold text-yt-text">YaarTrip</h1>
+          <Link href="/" className="inline-flex items-center gap-2 mb-3">
+            <div className="w-7 h-7 rounded-lg bg-yt-purple flex items-center justify-center">
+              <span className="text-white text-xs font-semibold">Y</span>
+            </div>
+            <span className="text-base font-semibold text-yt-text">
+              YaarTrip
+            </span>
+          </Link>
           <p className="text-sm text-yt-text-muted mt-1">
             Log in to create and manage your trips
           </p>
         </div>
 
         {sent ? (
-          <div className="text-center">
+          // L-30: aria-live for screen reader announcement
+          <div className="text-center" aria-live="polite">
             <div className="w-12 h-12 rounded-full bg-yt-success-light flex items-center justify-center mx-auto mb-4">
               <span className="text-yt-success text-lg">✓</span>
             </div>
@@ -58,8 +124,28 @@ export default function LoginPage() {
               <span className="font-medium text-yt-text">{email}</span>
             </p>
             <p className="text-xs text-yt-text-muted mt-4">
-              Click the link in the email to sign in. You can close this tab.
+              Click the link in the email to sign in.
             </p>
+
+            {/* L-15: Resend and change email options */}
+            <div className="mt-6 space-y-2">
+              <Button
+                onClick={handleResend}
+                disabled={cooldown > 0}
+                variant="outline"
+                className="w-full border-yt-border text-yt-text"
+              >
+                {cooldown > 0
+                  ? `Resend in ${cooldown}s`
+                  : "Resend magic link"}
+              </Button>
+              <button
+                onClick={handleChangeEmail}
+                className="text-xs text-yt-purple hover:underline"
+              >
+                Use a different email
+              </button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -81,8 +167,11 @@ export default function LoginPage() {
               />
             </div>
 
+            {/* L-29: role="alert" for screen reader announcement */}
             {error && (
-              <p className="text-sm text-red-600">{error}</p>
+              <p className="text-sm text-red-600" role="alert">
+                {error}
+              </p>
             )}
 
             <Button
@@ -94,7 +183,26 @@ export default function LoginPage() {
             </Button>
           </form>
         )}
+
+        {/* L-14: Back to home link */}
+        <div className="text-center mt-4">
+          <Link
+            href="/"
+            className="text-xs text-yt-text-muted hover:text-yt-purple"
+          >
+            ← Back to home
+          </Link>
+        </div>
       </Card>
     </div>
+  );
+}
+
+// useSearchParams requires Suspense boundary
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
   );
 }
