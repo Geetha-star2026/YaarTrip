@@ -1,0 +1,444 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--P:#534AB7;--PL:#EEEDFE;--PD:#3C3489;--A:#993C1D;--AL:#FAECE7;--S:#0F6E56;--SL:#E1F5EE;--G:#854F0B;--GL:#FAEEDA;--bd:rgba(83,74,183,.11)}
+.yt{max-width:580px;margin:0 auto;padding:.5rem 0 1.5rem;font-family:var(--font-sans,system-ui,sans-serif)}
+.yn{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.np{font-size:11px;font-weight:500;padding:5px 11px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer}
+.np.on{background:var(--P);color:#fff;border-color:var(--P)}
+.ph{width:322px;height:644px;margin:0 auto;border-radius:38px;border:7px solid #0D0920;overflow:hidden;position:relative;background:#FFFBF5}
+.nc{position:absolute;top:0;left:50%;transform:translateX(-50%);width:84px;height:23px;background:#0D0920;border-radius:0 0 15px 15px;z-index:20}
+.hb{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:74px;height:4px;border-radius:2px;background:rgba(0,0,0,.18);z-index:20}
+.sc{display:none;flex-direction:column;height:100%;overflow:hidden}
+.sc.on{display:flex}
+.sr{padding:27px 16px 5px;display:flex;justify-content:space-between;font-size:10px;font-weight:500;flex-shrink:0}
+.sr.lt{color:#888780;background:#fff}
+.sr.dp{color:rgba(255,255,255,.55);background:var(--P)}
+.sr.gr{color:rgba(255,255,255,.55);background:var(--S)}
+.sh{padding:7px 14px 14px;flex-shrink:0;background:#fff;border-bottom:0.5px solid var(--bd)}
+.sh.dp{background:var(--P);border:none;padding-bottom:20px}
+.sh.gr{background:var(--S);border:none;padding-bottom:20px}
+.bd{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
+.bd::-webkit-scrollbar{display:none}
+.fo{padding:8px 12px 16px;flex-shrink:0;background:#fff;border-top:0.5px solid var(--bd)}
+.ca{background:#fff;border-radius:14px;border:0.5px solid var(--bd);padding:13px}
+.ca.p{background:var(--PL);border-color:rgba(83,74,183,.14)}
+.ca.s{background:var(--SL);border-color:rgba(15,110,86,.14)}
+.ca.a{background:var(--AL);border-color:rgba(153,60,29,.14)}
+.ca.g{background:var(--GL);border-color:rgba(133,79,11,.16)}
+.sla{font-size:10px;font-weight:500;color:#888780;margin-bottom:8px}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:500;color:#fff;position:relative;flex-shrink:0}
+.rg{position:absolute;inset:-3px;border-radius:50%;border:3.5px solid #534AB7}
+.ch{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.ch.p{background:var(--PL);color:var(--PD)}
+.ch.g{background:var(--SL);color:#085041}
+.ch.go{background:var(--GL);color:#633806}
+.ch.wh{background:rgba(255,255,255,.18);color:#fff}
+.bt{width:100%;padding:13px;border-radius:13px;font-size:14px;font-weight:500;border:none;cursor:pointer;color:#fff;transition:transform .1s}
+.bt:active{transform:scale(.97)}
+.bt.bp{background:var(--P)}
+.bt.bq{background:var(--PL);color:var(--P);border:0.5px solid rgba(83,74,183,.18)}
+.il{width:100%;padding:10px 12px;border-radius:11px;border:1.5px solid var(--bd);background:#fff;font-size:13px;color:#1A1535;outline:none;font-family:inherit}
+.il:focus{border-color:var(--P)}
+.ill{font-size:10px;font-weight:500;color:#888780;margin-bottom:4px}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cdh{font-size:9px;font-weight:500;color:#C5C3D6;text-align:center;padding:3px 0}
+.dt{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#888780;cursor:pointer}
+.dt:hover{background:var(--PL)}
+.dt.sl{background:var(--P);color:#fff;font-weight:500}
+.dt.ht{background:var(--PL);color:var(--P)}
+.dt.em{pointer-events:none;opacity:0}
+.ov{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-radius:10px;margin-bottom:5px;background:#FFFBF5;border:0.5px solid var(--bd)}
+.ov.bs{background:var(--PL);border-color:rgba(83,74,183,.2)}
+.lkp{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;border-radius:20px;font-size:10px;font-weight:500;background:#E1F5EE;color:#085041}
+.edt{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;font-size:10px;font-weight:500;background:var(--PL);color:var(--PD);border:none;cursor:pointer}
+.vc{border-radius:16px;border:1.5px solid var(--bd);overflow:hidden;background:#fff;cursor:pointer;transition:border-color .12s,transform .1s}
+.vc:active{transform:scale(.98)}
+.vc.chosen{border-color:var(--P);border-width:2px}
+.icon-box{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:default;flex-shrink:0}
+.icon-box.gated{opacity:.28;cursor:not-allowed}
+.bkr{border-radius:12px;border:0.5px solid var(--bd);overflow:hidden;background:#fff;margin-bottom:6px}
+.bkr:last-child{margin-bottom:0}
+.bkrh{display:flex;align-items:center;gap:8px;padding:10px 11px;cursor:pointer}
+.bkrd{padding:8px 11px 12px;background:#FAFAFE;border-top:0.5px solid var(--bd)}
+.cbx{width:18px;height:18px;border-radius:5px;border:1.5px solid #C5C3D6;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s}
+.cbx.ck{background:var(--S);border-color:var(--S)}
+.cbx.ck::after{content:'';display:block;width:4px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg) translate(-1px,-2px)}
+.vg{border-radius:13px;border:0.5px solid var(--bd);padding:11px 13px;background:#fff}
+.vg.winner{border-color:rgba(15,110,86,.3);background:#F0FBF7}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes pp{0%{transform:scale(0);opacity:0}65%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.fl{animation:fl 3s ease-in-out infinite}
+.pp{animation:pp .42s cubic-bezier(.34,1.56,.64,1) both}
+</style>
+<div class="yt">
+<div class="yn" id="yn"></div>
+<div class="ph" id="ph"><div class="nc"></div><div class="hb"></div></div>
+</div>
+<script>
+const LOCK_SVG=`<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="2" y="4.5" width="6" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M3 4.5V3a2 2 0 014 0v1.5" stroke="currentColor" stroke-width="1.2"/></svg>`;
+const PEN_SVG=`<svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1.5 9.5l6-6 1.5 1.5-6 6h-1.5v-1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" fill="currentColor" fill-opacity=".14"/><path d="M7 3.5l1.5 1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+const CAL_SVG=`<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1.5" y="2.5" width="9" height="8.5" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 5.5h9" stroke="currentColor" stroke-width="1.2"/><path d="M4 1.5v2.5M8 1.5v2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+
+const ILL={
+goa:`<svg viewBox="0 0 284 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">
+<rect width="284" height="100" fill="#BEE3F8"/>
+<path d="M0 100 L0 58 Q38 46 66 62 Q94 76 118 64 Q138 56 154 64 L154 100Z" fill="#38BEC9" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M90 100 Q124 80 162 89 Q202 98 244 88 Q266 82 284 86 L284 100Z" fill="#FBBE2E" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="14" y1="76" x2="30" y2="76" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>
+<line x1="18" y1="88" x2="36" y2="88" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>
+<line x1="50" y1="82" x2="64" y2="82" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>
+<circle cx="190" cy="95" r="2.5" fill="#C4850A" opacity=".8"/>
+<circle cx="212" cy="97" r="2" fill="#C4850A" opacity=".8"/>
+<circle cx="230" cy="93" r="2.5" fill="#C4850A" opacity=".8"/>
+<path d="M204 32 L204 8 A24 24 0 0 1 224 20 Z" fill="#FF5FA3"/>
+<path d="M204 32 L224 20 A24 24 0 0 1 224 44 Z" fill="#fff"/>
+<path d="M204 32 L224 44 A24 24 0 0 1 204 56 Z" fill="#FF5FA3"/>
+<path d="M204 32 L204 56 A24 24 0 0 1 184 44 Z" fill="#fff"/>
+<path d="M204 32 L184 44 A24 24 0 0 1 184 20 Z" fill="#FF5FA3"/>
+<path d="M204 32 L184 20 A24 24 0 0 1 204 8 Z" fill="#fff"/>
+<circle cx="204" cy="32" r="24" fill="none" stroke="#1A1A1A" stroke-width="2.5"/>
+<line x1="204" y1="32" x2="204" y2="8" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="204" y1="32" x2="224" y2="20" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="204" y1="32" x2="224" y2="44" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="204" y1="32" x2="204" y2="56" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="204" y1="32" x2="184" y2="44" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="204" y1="32" x2="184" y2="20" stroke="#1A1A1A" stroke-width="1.5"/>
+<circle cx="204" cy="32" r="4" fill="#1A1A1A"/>
+<line x1="204" y1="56" x2="197" y2="94" stroke="#333" stroke-width="3.5" stroke-linecap="round"/>
+</svg>`,
+
+coorg:`<svg viewBox="0 0 284 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">
+<rect width="284" height="100" fill="#C8E8FF"/>
+<polygon points="0,100 38,28 76,64 124,14 172,54 220,24 284,50 284,100" fill="#2D6A4F" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="38,28 30,48 46,48" fill="#fff" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="124,14 115,35 133,35" fill="#fff" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="220,24 212,44 228,44" fill="#fff" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M0 100 Q48 66 86 78 Q136 90 184 70 Q232 54 284 72 L284 100Z" fill="#40916C" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="83" y="78" width="6" height="22" fill="#5C3D11" stroke="#1A1A1A" stroke-width="1.8"/>
+<polygon points="86,58 75,86 97,86" fill="#1B4332" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="86,46 77,70 95,70" fill="#1B4332" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/>
+<rect x="181" y="70" width="6" height="30" fill="#5C3D11" stroke="#1A1A1A" stroke-width="1.8"/>
+<polygon points="184,50 173,78 195,78" fill="#1B4332" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="184,38 175,62 193,62" fill="#1B4332" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/>
+<ellipse cx="72" cy="18" rx="22" ry="11" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<ellipse cx="88" cy="16" rx="16" ry="9" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<ellipse cx="60" cy="17" rx="14" ry="8" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+</svg>`,
+
+pondy:`<svg viewBox="0 0 284 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">
+<rect width="284" height="100" fill="#FFF3E0"/>
+<rect x="0" y="90" width="284" height="10" fill="#E8D5A3" stroke="#1A1A1A" stroke-width="2"/>
+<rect x="52" y="38" width="180" height="52" fill="#FAE588" stroke="#1A1A1A" stroke-width="2.5"/>
+<polygon points="46,38 142,6 238,38" fill="#FFB7CC" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="52" y="38" width="180" height="7" fill="#F0C040" stroke="#1A1A1A" stroke-width="1.5"/>
+<rect x="66" y="45" width="10" height="45" rx="2" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<rect x="208" y="45" width="10" height="45" rx="2" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<rect x="82" y="52" width="30" height="30" rx="2" fill="#40B4C8" stroke="#1A1A1A" stroke-width="2"/>
+<line x1="97" y1="52" x2="97" y2="82" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="82" y1="67" x2="112" y2="67" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="172" y="52" width="30" height="30" rx="2" fill="#40B4C8" stroke="#1A1A1A" stroke-width="2"/>
+<line x1="187" y1="52" x2="187" y2="82" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="172" y1="67" x2="202" y2="67" stroke="#1A1A1A" stroke-width="1.2"/>
+<path d="M126 90 L126 66 Q142 50 158 66 L158 90Z" fill="#40B4C8" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="142" y1="90" x2="142" y2="66" stroke="#1A1A1A" stroke-width="1.5"/>
+<circle cx="142" cy="22" r="5" fill="#fff" stroke="#1A1A1A" stroke-width="1.5"/>
+<rect x="56" y="87" width="7" height="5" rx="1" fill="#40916C" stroke="#1A1A1A" stroke-width="1.5"/>
+<rect x="221" y="87" width="7" height="5" rx="1" fill="#40916C" stroke="#1A1A1A" stroke-width="1.5"/>
+</svg>`};
+
+const MINI={
+goa:`<svg viewBox="0 0 28 28" style="width:28px;height:28px;flex-shrink:0"><circle cx="14" cy="14" r="13" fill="#E6F1FB"/><path d="M5 18 Q9 13 13 18 Q17 23 22 18" stroke="#0C447C" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M5 22 Q9 17 13 22 Q17 27 22 22" stroke="#0C447C" stroke-width="2" fill="none" stroke-linecap="round" opacity=".5"/><circle cx="20" cy="9" r="3.5" fill="#0C447C" opacity=".8"/></svg>`,
+coorg:`<svg viewBox="0 0 28 28" style="width:28px;height:28px;flex-shrink:0"><circle cx="14" cy="14" r="13" fill="#E1F5EE"/><polygon points="14,5 7,22 21,22" fill="#2D6A4F" opacity=".8"/><polygon points="14,5 11,12 17,12" fill="#fff" opacity=".65"/></svg>`,
+pondy:`<svg viewBox="0 0 28 28" style="width:28px;height:28px;flex-shrink:0"><circle cx="14" cy="14" r="13" fill="#FAEEDA"/><rect x="8" y="14" width="12" height="10" fill="#FAE588" stroke="#633806" stroke-width="1.5"/><polygon points="7,14 14,7 21,14" fill="#FFB7CC" stroke="#633806" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 24 L11 19 Q14 15 17 19 L17 24Z" fill="#40B4C8" stroke="#633806" stroke-width="1.2" stroke-linejoin="round"/></svg>`};
+
+const DS=[
+{id:'goa',  n:'Goa',         vibe:'Beach and nights', type:'Beach',   typeBg:'#E6F1FB',typeTc:'#0C447C'},
+{id:'coorg',n:'Coorg',       vibe:'Mountain chill',   type:'Scenic',  typeBg:'#E1F5EE',typeTc:'#085041'},
+{id:'pondy',n:'Pondicherry', vibe:'French quarter',   type:'Heritage',typeBg:'#FAEEDA',typeTc:'#633806'},
+];
+
+const MB=[
+{id:'es',n:'Eshwar',i:'ES',c:'#534AB7',rank:null,isOrg:true, sub:'Organizer · created trip',   dates:true, fl:true, ho:true, vote:'goa'},
+{id:'ad',n:'Aditya',i:'AD',c:'#993C1D',rank:1,   isOrg:false,sub:'First · 1 min ago',           dates:true, fl:true, ho:false,vote:'goa'},
+{id:'pr',n:'Priya', i:'PR',c:'#0F6E56',rank:2,   isOrg:false,sub:'2nd · 14 min ago',            dates:true, fl:false,ho:false,vote:'coorg'},
+{id:'ne',n:'Neha',  i:'NE',c:'#854F0B',rank:null,isOrg:false,sub:'Opened · no action',          dates:false,fl:false,ho:false,vote:'goa'},
+{id:'ra',n:'Rahul', i:'RA',c:'#A32D2D',rank:null,isOrg:false,sub:'Nudged · no response',        dates:false,fl:false,ho:false,vote:'coorg'},
+{id:'ki',n:'Kiran', i:'KI',c:'#185FA5',rank:null,isOrg:false,sub:'Link not opened',             dates:false,fl:false,ho:false,vote:'goa'},
+];
+
+const TS={datesLocked:false,destLocked:false};
+const ST={scr:5,sel:new Set([20,21,22]),dest:null,cnt:6,exp:{},lockedDates:'Dec 20–22'};
+const SCRNS=[{l:'Create'},{l:'Share'},{l:'Invite'},{l:'Dates'},{l:'Dashboard'},{l:'Vote'},{l:'Results'},{l:'Bookings'}];
+const bkGated=()=>!(TS.datesLocked&&TS.destLocked);
+
+function dots(ms){return`<div style="display:flex;gap:5px">${ms.map(m=>`<div style="width:10px;height:10px;border-radius:50%;border:1.5px solid ${m.dates?m.c:'#C5C3D6'};background:${m.dates?m.c:'transparent'}"></div>`).join('')}</div>`;}
+
+function iBox(content,done,tip,grn,gated){
+const g=gated&&!done;const bg=g?'#F1EFE8':done?(grn?'#E1F5EE':'#EEEDFE'):'#F1EFE8';const co=g?'#C5C3D6':done?(grn?'#0F6E56':'#534AB7'):'#B4B2A9';
+const inner=content.includes('<')?content:`<span style="font-size:13px">${content}</span>`;
+return`<div title="${g?'Available after dates and destination are locked':tip}" class="icon-box ${g?'gated':''}" style="background:${bg};color:${co}">${inner}</div>`;}
+
+function rBadge(m){
+if(m.isOrg) return`<div style="min-width:22px;height:22px;border-radius:6px;background:#FAEEDA;display:flex;align-items:center;justify-content:center;font-size:11px;color:#633806;flex-shrink:0">★</div>`;
+if(!m.rank) return`<div style="min-width:22px;height:22px;border-radius:6px;background:#F1EFE8;display:flex;align-items:center;justify-content:center;font-size:9px;color:#B4B2A9;flex-shrink:0">—</div>`;
+const f=m.rank===1;
+return`<div style="min-width:22px;height:22px;border-radius:6px;background:${f?'#FAEEDA':'#EEEDFE'};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:${f?'#633806':'#3C3489'};flex-shrink:0">${m.rank}</div>`;}
+
+function aRow(m,last){
+const hl=m.rank===1?'border-left:2.5px solid #EF9F27;padding-left:7px;background:#FEFDF7;':'';const g=bkGated();
+return`<div style="display:flex;align-items:center;gap:7px;padding:8px 0;${last?'':'border-bottom:0.5px solid var(--bd);'}${hl}">${rBadge(m)}
+<div class="av" style="background:${m.c};width:28px;height:28px;font-size:9px">${m.i}</div>
+<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:500;color:#0D0920">${m.n}</div><div style="font-size:9px;color:#888780;margin-top:1px">${m.sub}</div></div>
+<div style="display:flex;gap:4px">${iBox(CAL_SVG,m.dates,'Submitted dates',false,false)}${iBox('✈',m.fl,'Booking done',false,g)}${iBox('⌂',m.ho,'Stay booked',true,g)}</div></div>`;}
+
+function bkRowFn(m){
+const g=bkGated();const ex=!!ST.exp[m.id]&&!g;
+return`<div class="bkr" style="${ex?'border-color:#534AB7;border-width:1.5px':''}">
+<div class="bkrh" onclick="${g?'':("tgExp('"+m.id+"')")}">
+<div class="av" style="background:${m.c};width:30px;height:30px;font-size:10px">${m.i}</div>
+<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:500;color:${g?'#B4B2A9':'#0D0920'}">${m.n}</div>
+<div style="font-size:9px;color:#888780;margin-top:1px">${g?'Locked until destination confirmed':m.fl&&m.ho?'All confirmed':m.fl?'Hotel pending':m.ho?'Flight pending':'Bookings pending'}</div></div>
+<div style="display:flex;gap:4px;align-items:center">${iBox('✈',m.fl,'Booking done',false,g)}${iBox('⌂',m.ho,'Stay booked',true,g)}
+<div style="width:28px;height:28px;border-radius:8px;background:${g?'#F1EFE8':ex?'#534AB7':'#EEEDFE'};color:${g?'#C5C3D6':ex?'#fff':'#534AB7'};display:flex;align-items:center;justify-content:center;cursor:${g?'not-allowed':'pointer'};margin-left:2px;flex-shrink:0;opacity:${g?.38:1}">${PEN_SVG}</div>
+</div></div>
+${ex?`<div class="bkrd">
+<div style="font-size:9px;font-weight:500;color:#888780;margin-bottom:9px;text-transform:uppercase;letter-spacing:.05em">Update ${m.n}</div>
+<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--bd)"><div class="cbx ${m.fl?'ck':''}" onclick="tgBk('${m.id}','fl',event)"></div>
+<div style="width:26px;height:26px;border-radius:7px;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:14px;color:#534AB7;flex-shrink:0">✈</div>
+<div style="flex:1"><div style="font-size:12px;font-weight:500;color:#0D0920">Flight booked</div><div style="font-size:10px;color:#888780;margin-top:1px">${m.fl?'Confirmed':'Not yet'}</div></div></div>
+<div style="display:flex;align-items:center;gap:10px;padding:9px 0"><div class="cbx ${m.ho?'ck':''}" onclick="tgBk('${m.id}','ho',event)"></div>
+<div style="width:26px;height:26px;border-radius:7px;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:14px;color:#0F6E56;flex-shrink:0">⌂</div>
+<div style="flex:1"><div style="font-size:12px;font-weight:500;color:#0D0920">Accommodation</div><div style="font-size:10px;color:#888780;margin-top:1px">${m.ho?'Confirmed':'Not yet'}</div></div></div></div>`:''}
+</div>`;}
+
+function S0(){return`<div class="sr lt"><span>9:41</span><span>● ● ● 98%</span></div>
+<div class="sh"><div style="font-size:18px;font-weight:500;color:#0D0920">Start a trip</div><div style="font-size:12px;color:#888780;margin-top:2px">Share a link. Yaars pick dates. You go.</div></div>
+<div class="bd">
+<div class="ca" style="display:flex;gap:13px;align-items:center">
+<div class="av fl" style="background:#534AB7;width:56px;height:56px;font-size:16px"><div class="rg"></div>ES</div>
+<div><div style="font-size:14px;font-weight:500;color:#0D0920">Eshwar</div><div style="font-size:11px;color:#888780">Organizer · Bangalore</div>
+<div style="margin-top:7px;display:flex;gap:5px"><span class="ch p">Trip captain</span><span class="ch go">3 trips</span></div></div></div>
+<div class="ca" style="display:flex;flex-direction:column;gap:11px">
+<div><div class="ill">Trip name</div><input class="il" value="December Goa"></div>
+<div><div class="ill">Date window (estimate)</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+<select class="il" style="cursor:pointer"><option>Dec 15</option><option selected>Dec 18</option></select>
+<select class="il" style="cursor:pointer"><option selected>Dec 30</option><option>Jan 2</option></select></div></div>
+<div><div class="ill">Group size</div>
+<div style="display:flex;align-items:center;gap:10px">
+<button onclick="dC(-1)" style="width:36px;height:36px;border-radius:9px;border:0.5px solid #C5C3D6;background:#FFFBF5;font-size:16px;cursor:pointer;color:#0D0920">-</button>
+<span id="gc" style="font-size:18px;font-weight:500;color:#0D0920;min-width:22px;text-align:center">6</span>
+<button onclick="dC(1)" style="width:36px;height:36px;border-radius:9px;border:0.5px solid #C5C3D6;background:#FFFBF5;font-size:16px;cursor:pointer;color:#0D0920">+</button></div></div></div>
+</div><div class="fo"><button class="bt bp" onclick="go(1)">Create trip — get link</button></div>`;}
+
+function S1(){return`<div class="sr dp"><span>9:41</span><span>● ● ● 98%</span></div>
+<div class="sh dp"><div style="font-size:10px;font-weight:500;letter-spacing:.05em;color:rgba(255,255,255,.5)">Trip created</div>
+<div style="font-size:22px;font-weight:500;color:#fff;margin-top:3px">December Goa</div>
+<div style="margin-top:8px;display:flex;gap:6px"><span class="ch go">Dec 18–30 window</span><span class="ch wh">6 yaars</span></div></div>
+<div class="bd">
+<div class="ca" style="border:2px solid #534AB7;padding:0;overflow:hidden">
+<div style="background:var(--PL);padding:9px 13px;display:flex;justify-content:space-between">
+<div style="font-size:10px;font-weight:500;color:#3C3489">Your trip link</div>
+<div style="font-size:9px;color:#888780">Tap to copy</div></div>
+<div style="padding:13px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="cpLink()">
+<div style="flex:1"><div style="font-size:13px;font-weight:500;color:#534AB7">yaartrip.com/trip/dec-goa-2024</div>
+<div style="font-size:10px;color:#888780;margin-top:3px">No login · no app · opens in any browser</div></div>
+<div id="cpbtn" style="min-width:52px;padding:7px 10px;border-radius:9px;background:#534AB7;color:#fff;font-size:11px;font-weight:500;text-align:center">Copy</div></div></div>
+<div class="ca" style="background:#FFFBF5">
+<div style="font-size:11px;font-weight:500;color:#0D0920;margin-bottom:7px">Dashboard tracks live</div>
+${['Who opened the link','Who submitted dates','Date overlap as it builds','Nudge queue for non-responders'].map(t=>
+`<div style="display:flex;gap:7px;align-items:center;margin-bottom:5px"><div style="width:5px;height:5px;border-radius:50%;background:#534AB7;flex-shrink:0"></div><div style="font-size:11px;color:#888780">${t}</div></div>`).join('')}</div>
+</div><div class="fo"><button class="bt bq" onclick="go(4)">View my dashboard</button></div>`;}
+
+function S2(){const rs=MB.filter(m=>m.dates).length;
+return`<div class="sr dp"><span>9:41</span><span>● ● ● 98%</span></div>
+<div class="sh dp"><div style="font-size:10px;font-weight:500;letter-spacing:.05em;color:rgba(255,255,255,.5)">Eshwar invited you</div>
+<div style="font-size:22px;font-weight:500;color:#fff;margin-top:3px">December Goa</div>
+<div style="margin-top:9px;display:flex;gap:6px"><span class="ch go">Dec 18–30 window</span><span class="ch wh">6 yaars</span></div></div>
+<div class="bd">
+<div class="ca">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+<div style="font-size:13px;font-weight:500;color:#0D0920">Group progress</div>
+<div style="font-size:11px;color:#888780">${rs} of ${MB.length} responded</div></div>${dots(MB)}</div>
+<div class="ca a"><div style="font-size:13px;font-weight:500;color:#712B13">No app. No signup.</div>
+<div style="font-size:12px;color:#1A1535;margin-top:3px;line-height:1.5">Pick your dates. 30 seconds. Your answer moves the whole group forward.</div></div>
+</div><div class="fo"><button class="bt" style="background:#993C1D" onclick="go(3)">Pick my dates</button></div>`;}
+
+function S3(){
+const arr=[...ST.sel].sort((a,b)=>a-b);const rng=arr.length?`Dec ${arr[0]}–${arr[arr.length-1]}`:'none';
+const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+const calH=days.map(d=>`<div class="cdh">${d}</div>`).join('')+Array(6).fill(0).map(()=>`<div class="dt em"></div>`).join('')+
+Array.from({length:31},(_,i)=>{const d=i+1;const sl=ST.sel.has(d);const ht=d>=18&&d<=30&&!sl;
+return`<div class="dt ${sl?'sl':ht?'ht':''}" onclick="tD(${d})" style="${!ht&&!sl?'color:#C5C3D6':''}">${d}</div>`;}).join('');
+return`<div class="sr lt"><span>9:41</span><span>● ● ● 98%</span></div>
+<div class="sh"><div style="font-size:16px;font-weight:500;color:#0D0920">Pick your dates</div>
+<div style="font-size:11px;color:#888780;margin-top:2px">December Goa · tap all dates you can make</div></div>
+<div class="bd">
+<div class="ca" style="padding:0;overflow:hidden">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:0.5px solid var(--bd)">
+<div style="font-size:14px;font-weight:500;color:#0D0920">December 2024</div>
+<div style="font-size:10px;color:#888780">Organizer window: Dec 18–30</div></div>
+<div class="cal-g" style="padding:8px 10px 12px" id="cg">${calH}</div></div>
+<div style="display:flex;gap:14px;padding:0 2px">
+<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#888780"><div style="width:12px;height:12px;border-radius:3px;background:var(--P)"></div>Your pick</div>
+<div style="display:flex;align-items:center;gap:5px;font-size:10px;color:#888780"><div style="width:12px;height:12px;border-radius:3px;background:var(--PL);border:0.5px solid rgba(83,74,183,.2)"></div>Window</div></div>
+<div class="ca p" style="padding:11px 14px">
+<div style="font-size:10px;font-weight:500;color:#3C3489;margin-bottom:3px">Your selection</div>
+<div style="font-size:16px;font-weight:500;color:#534AB7" id="sel-lbl">${arr.length?`Dec ${arr[0]}–${arr[arr.length-1]} · ${arr.length} days`:'Tap dates to select'}</div></div>
+</div><div class="fo"><button class="bt bp" onclick="go(4)" ${arr.length===0?'style="opacity:.4;pointer-events:none"':''}>Submit my dates</button></div>`;}
+
+function S4(){
+const rs=MB.filter(m=>m.dates).length;const bkR=MB.filter(m=>m.fl&&m.ho).length;const g=bkGated();
+return`<div class="sr lt"><span>9:41</span><span>● ● ● 98%</span></div>
+<div class="sh" style="display:flex;justify-content:space-between;align-items:center">
+<div><div style="font-size:16px;font-weight:500;color:#0D0920">December Goa</div>
+<div style="font-size:11px;color:#888780">Live · organizer view</div></div>
+<div class="av" style="background:#534AB7;width:30px;height:30px;font-size:10px"><div class="rg"></div>ES</div></div>
+<div class="bd">
+<div class="ca">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+<div style="font-size:13px;font-weight:500;color:#0D0920">Group progress</div>
+<div style="font-size:11px;color:#888780">${rs} of ${MB.length} responded</div></div>${dots(MB)}</div>
+<div class="ca">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px">
+<div style="font-size:13px;font-weight:500;color:#0D0920">Date overlap</div>
+${TS.datesLocked?`<button class="edt" onclick="editDates()">${PEN_SVG} Edit dates</button>`:`<div style="font-size:10px;color:#888780">Auto-locks when all respond</div>`}</div>
+${TS.datesLocked?`<div class="ov bs" style="align-items:center"><div><div style="display:flex;align-items:center;gap:6px"><span style="font-size:15px;font-weight:500;color:#534AB7">${ST.lockedDates}</span><span class="lkp">${LOCK_SVG} Locked</span></div><div style="font-size:9px;color:#3C3489;margin-top:3px">Auto-locked · best window for 3 yaars</div></div></div><div class="ov"><div><div style="font-size:13px;font-weight:500;color:#0D0920">Dec 23–24</div><div style="font-size:9px;color:#888780;margin-top:1px">Alternate · 2 yaars</div></div></div>`
+:`<div class="ov bs"><div><div style="font-size:15px;font-weight:500;color:#534AB7">Dec 20–22</div><div style="font-size:9px;color:#3C3489;margin-top:1px">Best · 3 yaars</div></div></div><div class="ov"><div><div style="font-size:13px;font-weight:500;color:#0D0920">Dec 23–24</div><div style="font-size:9px;color:#888780;margin-top:1px">Alternate · 2 yaars</div></div></div><button class="bt bp" style="padding:10px;font-size:12px;margin-top:6px" onclick="lockDates()">Lock dates — Dec 20–22</button>`}</div>
+<div class="ca">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+<div style="font-size:13px;font-weight:500;color:#0D0920">Activity board</div>
+${g?`<div style="font-size:9px;color:#B4B2A9;display:flex;align-items:center;gap:4px">${LOCK_SVG} Booking icons unlock after destination</div>`:`<div style="font-size:10px;color:#0F6E56">Bookings open</div>`}</div>
+<div style="display:flex;align-items:center;gap:7px;padding-bottom:6px;border-bottom:0.5px solid var(--bd);margin-bottom:2px">
+<div style="min-width:22px"></div><div style="width:28px"></div><div style="flex:1"></div>
+<div style="display:flex;gap:4px">${[CAL_SVG,'✈','⌂'].map(c=>`<div style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#B4B2A9">${c}</div>`).join('')}</div></div>
+${MB.map((m,i,a)=>aRow(m,i===a.length-1)).join('')}</div>
+<div class="ca" style="cursor:${g?'not-allowed':'pointer'};opacity:${g?.55:1}" onclick="${g?'':'go(7)'}">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div><div style="font-size:13px;font-weight:500;color:${g?'#888780':'#0D0920'}">Booking tracker</div>
+<div style="font-size:11px;color:#888780;margin-top:2px">${g?'Unlocks after destination confirmed':'Flights + accommodation per yaar'}</div></div>
+${g?`<span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#B4B2A9">${LOCK_SVG}</span>`:
+`<div style="display:flex;align-items:center;gap:6px"><div style="font-size:12px;font-weight:500;color:#0F6E56">${bkR} of ${MB.length} ready</div><div style="font-size:16px;color:#534AB7">›</div></div>`}
+</div>${!g?`<div style="margin-top:10px;display:flex;gap:3px">${MB.map(m=>{const d=m.fl&&m.ho;const h=m.fl||m.ho;return`<div style="flex:1;height:4px;border-radius:2px;background:${d?'#0F6E56':h?'#534AB7':'#E8E6F0'}"></div>`}).join('')}</div>`:''}
+</div>
+${TS.datesLocked&&!TS.destLocked?`<div class="ca s"><div style="font-size:11px;font-weight:500;color:#085041">Dates locked — vote on destination to unlock bookings</div></div>`
+:!TS.datesLocked?`<div class="ca" style="background:#FFFBF5"><div style="font-size:11px;color:#888780">All yaars respond → dates auto-lock → vote opens for destination selection</div></div>`:''}
+</div>
+<div class="fo" style="display:flex;gap:7px">
+<button class="bt bq" style="flex:0 0 auto;width:auto;padding:13px 14px;font-size:12px" onclick="go(5)">Skip</button>
+<button class="bt bp" style="flex:1" onclick="${TS.datesLocked?'go(5)':'lockAndVote()'}">
+${TS.datesLocked?'Call the vote':'Lock dates + call the vote'}</button></div>`;}
+
+function S5(){
+const tally={};DS.forEach(d=>tally[d.id]=MB.filter(m=>m.vote===d.id).length);
+const total=MB.length;
+return`<div class="sr lt"><span>9:41</span><span>● ● ● 98%</span></div>
+<div class="sh">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+<div style="font-size:13px;font-weight:500;color:#0F6E56">Dates locked</div>
+<span class="lkp">${LOCK_SVG} ${ST.lockedDates}</span></div>
+<div style="font-size:16px;font-weight:500;color:#0D0920">Where are we going?</div>
+<div style="font-size:11px;color:#888780;margin-top:1px">One tap. Highest votes wins.</div></div>
+<div class="bd">
+<div class="ca" style="padding:9px 11px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+<div style="font-size:12px;font-weight:500;color:#0D0920">Group vote</div>
+<div style="font-size:10px;color:#888780">6 of 6 voted</div></div>${dots(MB)}</div>
+${DS.map(d=>{
+const v=tally[d.id]||0;const pct=Math.round(v/total*100);const chosen=ST.dest===d.id;
+return`<div class="vc ${chosen?'chosen':''}" onclick="vD('${d.id}')">
+<div style="position:relative;line-height:0">${ILL[d.id]}
+${chosen?`<div style="position:absolute;top:9px;right:10px;background:#534AB7;color:#fff;font-size:9px;padding:2px 9px;border-radius:20px;font-weight:500">Your vote</div>`:''}
+</div>
+<div style="padding:11px 13px">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+<div style="font-size:17px;font-weight:500;color:#0D0920">${d.n}</div>
+<span style="font-size:9px;font-weight:500;padding:2px 9px;border-radius:20px;background:${d.typeBg};color:${d.typeTc}">${d.type}</span></div>
+<div style="font-size:11px;color:#888780;margin-bottom:9px">${d.vibe}</div>
+<div style="height:5px;border-radius:3px;background:#EEEDFE;overflow:hidden"><div style="height:5px;border-radius:3px;background:#534AB7;width:${pct}%"></div></div>
+<div style="display:flex;justify-content:space-between;margin-top:4px">
+<span style="font-size:9px;color:#888780">${v} vote${v!==1?'s':''}</span>
+<span style="font-size:9px;color:#888780">${pct}%</span></div></div></div>`;}).join('')}
+</div>
+<div class="fo"><button class="bt bp" onclick="confirmDest()">Confirm destination</button></div>`;}
+
+function S6(){
+const tally={};DS.forEach(d=>tally[d.id]=0);MB.forEach(m=>{if(m.vote)tally[m.vote]++;});
+const maxV=Math.max(...Object.values(tally));const winId=DS.find(d=>tally[d.id]===maxV)?.id;
+const winD=DS.find(d=>d.id===winId);const allSame=tally[winId]===MB.length;
+const groups=DS.map(d=>({...d,votes:tally[d.id],yaars:MB.filter(m=>m.vote===d.id)})).filter(d=>d.votes>0).sort((a,b)=>b.votes-a.votes);
+return`<div class="sr gr"><span>9:41</span><span>● ● ● 98%</span></div>
+<div class="sh gr" style="text-align:center">
+<div style="font-size:10px;font-weight:500;letter-spacing:.05em;color:rgba(255,255,255,.5)">${allSame?'Unanimous':'Majority wins'}</div>
+<div style="font-size:24px;font-weight:500;color:#fff;margin-top:4px" class="pp">${winD.n} confirmed</div>
+<div style="font-size:12px;color:rgba(255,255,255,.65);margin-top:5px">Dec 20–22 · ${tally[winId]} of ${MB.length} voted this</div></div>
+<div class="bd">
+<div class="ca" style="padding:10px">
+<div class="sla" style="padding:3px 4px 2px">How the group voted</div>
+${groups.map((d,i)=>{const isW=d.id===winId;
+return`<div class="vg ${isW?'winner':''}" style="margin-bottom:${i<groups.length-1?'7':'0'}px">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+${MINI[d.id]}
+<div style="flex:1"><div style="display:flex;align-items:center;gap:6px">
+<div style="font-size:13px;font-weight:500;color:#0D0920">${d.n}</div>
+${isW?`<span style="font-size:9px;font-weight:600;padding:2px 7px;border-radius:20px;background:#0F6E56;color:#fff">Winner</span>`:`<span style="font-size:9px;color:#888780">${d.votes} vote${d.votes!==1?'s':''}</span>`}
+</div><div style="font-size:10px;color:#888780;margin-top:1px">${d.type} · ${d.vibe}</div></div>
+${isW?`<div style="font-size:13px;font-weight:600;color:#0F6E56">${d.votes}/${MB.length}</div>`:''}</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">${d.yaars.map(m=>`<div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+<div class="av" style="background:${m.c};width:28px;height:28px;font-size:9px;${isW?'outline:2px solid #0F6E56;outline-offset:2px':''}">${m.i}</div>
+<div style="font-size:8px;color:#888780">${m.n}</div></div>`).join('')}</div></div>`;}).join('')}</div>
+<div class="ca" style="border:1.5px solid #534AB7;background:var(--PL)">
+<div style="font-size:13px;font-weight:500;color:#0D0920">Dates and destination locked</div>
+<div style="font-size:11px;color:#3C3489;margin-top:4px;line-height:1.6">Each yaar can now update their flight and hotel status so the group knows who still needs to book.</div>
+<button class="bt bp" style="margin-top:11px;padding:12px;font-size:13px" onclick="go(7)">Open booking tracker</button></div>
+<div class="ca g"><div style="font-size:13px;font-weight:500;color:#633806">Share how you planned this</div>
+<div style="font-size:11px;color:#854F0B;margin-top:3px">Another organizer is drowning in WhatsApp right now.</div>
+<button class="bt" style="background:#854F0B;color:#fff;margin-top:10px;padding:11px;font-size:13px">Copy referral link</button></div></div>`;}
+
+function S7(){
+const bkD=MB.filter(m=>m.fl&&m.ho).length;const flD=MB.filter(m=>m.fl).length;const hoD=MB.filter(m=>m.ho).length;const g=bkGated();
+return`<div class="sr lt"><span>9:41</span><span>● ● ● 98%</span></div>
+<div class="sh" style="display:flex;align-items:center;gap:10px">
+<button onclick="go(4)" style="border:none;background:none;cursor:pointer;font-size:20px;color:#534AB7;padding:0;line-height:1;flex-shrink:0">‹</button>
+<div><div style="font-size:16px;font-weight:500;color:#0D0920">Booking tracker</div><div style="font-size:11px;color:#888780">Goa · Dec 20–22</div></div></div>
+<div class="bd">
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px">
+<div style="background:#FFFBF5;border:0.5px solid var(--bd);border-radius:11px;padding:10px;text-align:center">
+<div style="font-size:20px;font-weight:500;color:#0D0920">${bkD}</div><div style="font-size:9px;color:#888780;margin-top:2px">Fully ready</div></div>
+<div style="background:#EEEDFE;border:0.5px solid rgba(83,74,183,.14);border-radius:11px;padding:10px;text-align:center">
+<div style="font-size:20px;font-weight:500;color:#534AB7">${flD}</div><div style="font-size:9px;color:#3C3489;margin-top:2px">Flights done</div></div>
+<div style="background:#E1F5EE;border:0.5px solid rgba(15,110,86,.14);border-radius:11px;padding:10px;text-align:center">
+<div style="font-size:20px;font-weight:500;color:#0F6E56">${hoD}</div><div style="font-size:9px;color:#085041;margin-top:2px">Hotels done</div></div></div>
+<div style="display:flex;align-items:center;gap:8px;padding:0 11px"><div style="flex:1"></div>
+<div style="display:flex;gap:4px">
+<div style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#B4B2A9">✈</div>
+<div style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#B4B2A9">⌂</div>
+<div style="width:28px"></div></div></div>
+<div>${MB.map(m=>bkRowFn(m)).join('')}</div>
+<div class="ca" style="background:#FFFBF5"><div style="font-size:10px;color:#888780;line-height:1.6">Tap ✏ next to any yaar to update their flight and hotel status.</div></div>
+</div><div class="fo"><button class="bt bq" onclick="go(4)">Back to dashboard</button></div>`;}
+
+const FN=[S0,S1,S2,S3,S4,S5,S6,S7];
+window.cpLink=function(){const b=document.getElementById('cpbtn');if(b){b.textContent='Copied';b.style.background='#0F6E56';}setTimeout(()=>{const b=document.getElementById('cpbtn');if(b){b.textContent='Copy';b.style.background='#534AB7';}},2200);};
+window.dC=function(d){ST.cnt=Math.max(2,Math.min(12,(ST.cnt||6)+d));const el=document.getElementById('gc');if(el)el.textContent=ST.cnt;};
+window.lockDates=function(){TS.datesLocked=true;go(4);};
+window.lockAndVote=function(){TS.datesLocked=true;go(5);};
+window.editDates=function(){TS.datesLocked=false;go(4);};
+window.vD=function(id){ST.dest=id;go(5);};
+window.confirmDest=function(){TS.destLocked=true;go(6);};
+window.tgExp=function(id){if(bkGated())return;ST.exp[id]=!ST.exp[id];go(7);};
+window.tgBk=function(id,field,e){e.stopPropagation();if(bkGated())return;const m=MB.find(m=>m.id===id);if(m)m[field]=!m[field];go(7);};
+window.tD=function(d){
+if(ST.sel.has(d))ST.sel.delete(d);else ST.sel.add(d);
+document.querySelectorAll('#cg .dt').forEach(c=>{const n=parseInt(c.textContent);
+if(!isNaN(n)){const inWin=n>=18&&n<=30;const sl=ST.sel.has(n);
+c.className='dt'+(sl?' sl':inWin?' ht':'');c.style.color=(!inWin&&!sl)?'#C5C3D6':'';c.onclick=()=>tD(n);}});
+const a=[...ST.sel].sort((x,y)=>x-y);const rng=a.length?`Dec ${a[0]}–${a[a.length-1]}`:'none';
+const dc=document.getElementById('dcnt');const dr=document.getElementById('drng');const sd=document.getElementById('sel-lbl');
+if(dc)dc.textContent=`${ST.sel.size} days`;if(dr)dr.textContent=rng;
+if(sd)sd.textContent=a.length?`Dec ${a[0]}–${a[a.length-1]} · ${a.length} days`:'Tap dates to select';};
+function go(i){ST.scr=i;const ph=document.getElementById('ph');const old=ph.querySelector('.sc');if(old)old.remove();const d=document.createElement('div');d.className='sc on';d.innerHTML=FN[i]();ph.appendChild(d);document.querySelectorAll('.np').forEach((p,j)=>p.classList.toggle('on',j===i));}
+function rNav(){document.getElementById('yn').innerHTML=SCRNS.map((s,i)=>`<button class="np${i===5?' on':''}" onclick="go(${i})">${s.l}</button>`).join('');}
+rNav();go(5);
+</script>

@@ -1,0 +1,353 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,system-ui,sans-serif)}
+:root{
+--P:#534AB7;--PL:#EEEDFE;--PD:#3C3489;
+--S:#0F6E56;--SL:#E1F5EE;
+--A:#993C1D;--AL:#FAECE7;
+--G:#854F0B;--GL:#FAEEDA;
+--GR:#5F5E5A;--GRL:#F1EFE8;
+--bd:rgba(83,74,183,.1);
+--t:var(--color-text-primary);
+--ts:var(--color-text-secondary);
+}
+.doc{max-width:780px;margin:0 auto;padding:1.5rem 0 3rem}
+.section-label{font-size:10px;font-weight:500;letter-spacing:.1em;color:var(--P);text-transform:uppercase;margin-bottom:8px}
+.section-title{font-size:22px;font-weight:500;color:var(--t);margin-bottom:4px}
+.section-sub{font-size:14px;color:var(--ts);margin-bottom:24px;line-height:1.6}
+.divider{height:0.5px;background:var(--bd);margin:40px 0}
+
+/* ── swimlane ── */
+.swim-wrap{overflow-x:auto;margin-bottom:8px}
+.swim{min-width:900px;display:grid;grid-template-columns:80px repeat(7,1fr);gap:0}
+.swim-row{display:contents}
+.lane-lbl{display:flex;align-items:center;justify-content:flex-end;padding-right:12px;font-size:11px;font-weight:500;border-right:2px solid var(--bd)}
+.lane-lbl.org{color:var(--P)}
+.lane-lbl.sys{color:var(--S)}
+.lane-lbl.mbr{color:var(--A)}
+.cell{padding:6px 5px;border-right:0.5px solid var(--bd);border-bottom:0.5px solid var(--bd);min-height:72px;display:flex;flex-direction:column;gap:4px;position:relative}
+.cell:last-child{border-right:none}
+.cell.hdr{min-height:auto;background:var(--color-background-secondary);border-bottom:1.5px solid var(--bd);padding:8px 6px;justify-content:center}
+.cell.hdr span{font-size:11px;font-weight:500;color:var(--ts);text-align:center}
+.cell.hdr small{font-size:9px;color:var(--ts);opacity:.6;text-align:center}
+.act{font-size:10px;line-height:1.45;color:var(--t);padding:5px 7px;border-radius:7px}
+.act.p{background:var(--PL);color:var(--PD)}
+.act.s{background:var(--SL);color:#085041}
+.act.a{background:var(--AL);color:#712B13}
+.act.g{background:var(--GRL);color:var(--GR)}
+.act.go{background:var(--GL);color:#633806}
+.gate{font-size:9px;font-weight:500;padding:3px 7px;border-radius:20px;background:#fff;border:1px dashed var(--P);color:var(--P);text-align:center;margin:2px 0}
+.wa{font-size:9px;font-weight:500;padding:2px 7px;border-radius:20px;background:#E7FBF0;color:#0F6E56;display:inline-flex;align-items:center;gap:3px}
+.auto{font-size:9px;font-weight:500;padding:2px 7px;border-radius:20px;background:#F1EFE8;color:#5F5E5A;display:inline-flex;align-items:center;gap:3px}
+.lane-bg-org{background:rgba(83,74,183,.022)}
+.lane-bg-sys{background:rgba(15,110,86,.018)}
+.lane-bg-mbr{background:rgba(153,60,29,.018)}
+
+/* ── states ── */
+.states-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.state-block{background:var(--color-background-primary);border:0.5px solid var(--bd);border-radius:12px;overflow:hidden}
+.state-hdr{padding:10px 14px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--bd)}
+.state-hdr span{font-size:12px;font-weight:500;color:var(--t)}
+.state-hdr small{font-size:10px;color:var(--ts);display:block;margin-top:1px}
+.state-row{display:grid;grid-template-columns:100px 1fr 1fr;gap:0;border-bottom:0.5px solid var(--bd)}
+.state-row:last-child{border:none}
+.state-row.cols{background:var(--color-background-secondary)}
+.sc{padding:8px 10px;font-size:10px}
+.sc.nm{font-weight:500;color:var(--t)}
+.sc.tr{color:var(--ts)}
+.sc.vi{color:var(--ts)}
+.pill{display:inline-flex;padding:2px 7px;border-radius:20px;font-size:9px;font-weight:500}
+.pill.p{background:var(--PL);color:var(--PD)}
+.pill.s{background:var(--SL);color:#085041}
+.pill.a{background:var(--AL);color:#712B13}
+.pill.g{background:var(--GRL);color:var(--GR)}
+.pill.go{background:var(--GL);color:#633806}
+
+/* ── ring states ── */
+.ring-demo{display:flex;gap:16px;flex-wrap:wrap;padding:12px 14px}
+.rd{display:flex;flex-direction:column;align-items:center;gap:5px}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#fff;position:relative}
+.ri{position:absolute;inset:-3px;border-radius:50%;border:2.5px solid transparent}
+.rd span{font-size:9px;color:var(--ts);text-align:center;max-width:56px}
+
+/* ── ux notes ── */
+.notes-list{display:flex;flex-direction:column;gap:10px}
+.note{background:var(--color-background-primary);border:0.5px solid var(--bd);border-radius:12px;padding:14px 16px;border-left:3px solid var(--P)}
+.note.s{border-left-color:#0F6E56}
+.note.a{border-left-color:#993C1D}
+.note.g{border-left-color:#854F0B}
+.note-n{font-size:9px;font-weight:500;color:var(--P);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+.note.s .note-n{color:#0F6E56}
+.note.a .note-n{color:#993C1D}
+.note.g .note-n{color:#854F0B}
+.note-t{font-size:13px;font-weight:500;color:var(--t);margin-bottom:5px}
+.note-b{font-size:12px;color:var(--ts);line-height:1.6}
+.note-tag{display:inline-flex;padding:1px 7px;border-radius:20px;font-size:9px;background:var(--PL);color:var(--PD);margin-right:4px}
+.note.s .note-tag{background:var(--SL);color:#085041}
+.note.a .note-tag{background:var(--AL);color:#712B13}
+.note.g .note-tag{background:var(--GL);color:#633806}
+
+.ico-demo{display:flex;gap:6px;align-items:center;margin-top:8px}
+.ico{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.ico.p{background:var(--PL);color:var(--P)}
+.ico.s{background:var(--SL);color:#0F6E56}
+.ico.g{background:var(--GRL);color:var(--GR)}
+.ico-lbl{font-size:10px;color:var(--ts)}
+</style>
+
+<div class="doc">
+
+<!-- ══ HEADER ══════════════════════════════════════════════════════ -->
+<div style="margin-bottom:32px;padding-bottom:24px;border-bottom:0.5px solid var(--bd)">
+<div style="font-size:11px;font-weight:500;color:var(--P);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px">YaarTrip · UX documentation</div>
+<div style="font-size:28px;font-weight:500;color:var(--t);margin-bottom:8px">Workflow, states and design notes</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<span class="pill p">Version 7</span>
+<span class="pill s">8 screens</span>
+<span class="pill go">April 2026</span>
+<span class="pill g">2 actors + system</span>
+</div>
+</div>
+
+<!-- ══ SECTION 1: WORKFLOW MAP ══════════════════════════════════════ -->
+<div class="section-label">Section 01</div>
+<div class="section-title">User workflow map</div>
+<div class="section-sub">Parallel flows across three actors — organizer, system (auto), and member. Gates mark where one stage cannot begin until the previous one is resolved.</div>
+
+<div class="swim-wrap">
+<div class="swim">
+
+<!-- HEADER ROW -->
+<div style="border-right:2px solid var(--bd);background:var(--color-background-secondary)"></div>
+${['01 Create','02 Share link','03 Date input','04 Date lock','05 Vote','06 Results','07 Bookings'].map((s,i)=>`
+<div class="cell hdr"><span>${s}</span></div>`).join('')}
+
+<!-- ORGANIZER ROW -->
+<div class="lane-lbl org" style="grid-column:1;padding:12px 12px 12px 0;min-height:90px;display:flex;align-items:center;border-bottom:0.5px solid var(--bd)">Organizer</div>
+${[
+`<div class="act p">Creates trip — name, date window, group size</div><div class="auto">Link auto-generated</div>`,
+`<div class="act p">Copies link — shares into WA group</div><div class="wa">WA touchpoint</div>`,
+`<div class="act p">Monitors dashboard — sees live dot progress</div>`,
+`<div class="act p">Locks dates manually OR waits for auto-lock</div><div class="gate">Edit gate — organizer only can unlock</div>`,
+`<div class="act p">Calls the vote after dates lock</div>`,
+`<div class="act p">Reviews grouped results — destination confirmed by max votes</div>`,
+`<div class="act p">Opens booking tracker — can update any yaar's status</div>`,
+].map(h=>`<div class="cell lane-bg-org">${h}</div>`).join('')}
+
+<!-- SYSTEM ROW -->
+<div class="lane-lbl sys" style="grid-column:1;padding:12px 12px 12px 0;min-height:90px;display:flex;align-items:center;border-bottom:0.5px solid var(--bd)">System</div>
+${[
+`<div class="act s">Generates unique PWA link — no DB write yet</div>`,
+`<div class="auto">OG tags render WA preview card — trip name + window</div>`,
+`<div class="auto">Collects responses, recalculates overlap in real time</div><div class="gate">Auto-lock trigger: all respond</div>`,
+`<div class="auto">Fires lock event — unlocks vote screen</div><div class="auto">Sends 24h nudge to non-responders (once, deduped)</div>`,
+`<div class="auto">Tallies votes per destination in real time</div>`,
+`<div class="auto">Groups yaars by vote — identifies max-vote winner</div><div class="gate">Booking gate unlocks — both locks active</div>`,
+`<div class="auto">Tracks flight + hotel status per member — visible to all</div>`,
+].map(h=>`<div class="cell lane-bg-sys">${h}</div>`).join('')}
+
+<!-- MEMBER ROW -->
+<div class="lane-lbl mbr" style="grid-column:1;padding:12px 12px 12px 0;min-height:90px;display:flex;align-items:center;border-bottom:none">Member</div>
+${[
+`<div class="act g">Not involved</div>`,
+`<div class="act a">Receives WA message — taps link — opens in browser</div><div class="wa">WA touchpoint</div>`,
+`<div class="act a">Sees calendar — taps available dates — submits</div><div class="auto">60-second constraint</div>`,
+`<div class="act g">No action required</div><div class="auto">Sees lock pill on invite screen</div>`,
+`<div class="act a">Taps destination card — confirms vote</div>`,
+`<div class="act g">Sees grouped results — which destination won + who voted what</div>`,
+`<div class="act a">Updates own flight + hotel checkboxes via ✏ edit icon</div>`,
+].map(h=>`<div class="cell lane-bg-mbr" style="border-bottom:none">${h}</div>`).join('')}
+
+</div>
+</div>
+
+<!-- LEGEND -->
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;padding:10px 14px;background:var(--color-background-secondary);border-radius:10px;border:0.5px solid var(--bd)">
+<div style="font-size:10px;font-weight:500;color:var(--ts)">Legend:</div>
+<div style="display:flex;align-items:center;gap:5px"><div style="width:14px;height:8px;border-radius:2px;background:var(--PL)"></div><span style="font-size:10px;color:var(--ts)">Organizer action</span></div>
+<div style="display:flex;align-items:center;gap:5px"><div style="width:14px;height:8px;border-radius:2px;background:var(--SL)"></div><span style="font-size:10px;color:var(--ts)">System auto-action</span></div>
+<div style="display:flex;align-items:center;gap:5px"><div style="width:14px;height:8px;border-radius:2px;background:var(--AL)"></div><span style="font-size:10px;color:var(--ts)">Member action</span></div>
+<div style="display:flex;align-items:center;gap:5px"><div style="width:14px;height:8px;border-radius:2px;background:var(--GRL)"></div><span style="font-size:10px;color:var(--ts)">No action</span></div>
+<div style="display:flex;align-items:center;gap:5px"><div style="width:20px;height:14px;border-radius:7px;border:1px dashed var(--P);display:flex;align-items:center;justify-content:center"><span style="font-size:7px;color:var(--P)">gate</span></div><span style="font-size:10px;color:var(--ts)">Stage gate / condition</span></div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ SECTION 2: STATES & VARIATIONS ══════════════════════════════ -->
+<div class="section-label">Section 02</div>
+<div class="section-title">States and variations</div>
+<div class="section-sub">Every component that changes state — what triggers it, what the user sees, and what action is available in each state.</div>
+
+<!-- MEMBER AVATAR RING STATES -->
+<div style="font-size:13px;font-weight:500;color:var(--t);margin-bottom:10px">Member avatar ring</div>
+<div style="background:var(--color-background-primary);border:0.5px solid var(--bd);border-radius:12px;overflow:hidden;margin-bottom:20px">
+<div class="ring-demo">
+${[
+{c:'#534AB7',ring:'3.5px solid #534AB7',lbl:'Organizer',note:'Always — structural role'},
+{c:'#0F6E56',ring:'2.5px solid #0F6E56',lbl:'Responded',note:'Date submitted'},
+{c:'#993C1D',ring:'2.5px solid #993C1D',lbl:'Nudged',note:'24h no action'},
+{c:'#B4B2A9',ring:'2.5px dashed #B4B2A9',lbl:'Pending',note:'Opened · no submit'},
+{c:'#B4B2A9',ring:'none',lbl:'Unseen',note:'Link not opened'},
+].map(r=>`<div class="rd">
+<div class="av" style="background:${r.c}"><div class="ri" style="border:${r.ring}"></div>ES</div>
+<span>${r.lbl}</span><span style="font-size:8px;color:var(--ts);text-align:center">${r.note}</span>
+</div>`).join('')}
+</div></div>
+
+<!-- ACTIVITY BOARD ICONS -->
+<div style="font-size:13px;font-weight:500;color:var(--t);margin-bottom:10px">Activity board icons (per member, 3 columns)</div>
+<div class="state-block" style="margin-bottom:20px">
+<div class="state-hdr"><span>Icon states</span><small>Calendar / Flight / Hotel — one set per member per row</small></div>
+<div class="state-row cols">
+<div class="sc nm">State</div><div class="sc tr">Trigger</div><div class="sc vi">Visual</div></div>
+${[
+['Calendar — done','Date submitted by member','Purple fill icon at 100% opacity'],
+['Calendar — pending','No date submitted','Muted gray at 100% opacity'],
+['Flight — gated','Before dates + destination locked','28% opacity, cursor not-allowed, tooltip: locked'],
+['Flight — open pending','Both locks active, flight not confirmed','Gray icon, full opacity, hoverable'],
+['Flight — done','Organizer checks flight box','Purple fill, tooltip: Booking done'],
+['Hotel — gated','Same gate as flight','28% opacity'],
+['Hotel — done','Organizer checks hotel box','Green fill, tooltip: Stay booked'],
+['Rank badge 1st','First member to submit dates','Amber badge, golden left border on row'],
+['Rank badge 2nd+','Subsequent submitters in order','Purple badge with rank number'],
+['Star badge','Organizer only','Amber star — never a number'],
+['Dash badge','Has not responded','Gray dash — no rank yet'],
+].map(([n,t,v])=>`<div class="state-row">
+<div class="sc nm">${n}</div>
+<div class="sc tr">${t}</div>
+<div class="sc vi">${v}</div></div>`).join('')}
+</div>
+
+<!-- DATE CALENDAR STATES -->
+<div style="font-size:13px;font-weight:500;color:var(--t);margin-bottom:10px;margin-top:20px">Date calendar (member date picker)</div>
+<div class="state-block" style="margin-bottom:20px">
+<div class="state-hdr"><span>Calendar cell states</span><small>Dec 2024 · organizer window Dec 18–30</small></div>
+<div class="state-row cols">
+<div class="sc nm">State</div><div class="sc tr">Trigger</div><div class="sc vi">Visual</div></div>
+${[
+['Default','Outside window, not selected','Gray text, no background, tappable'],
+['In window','Dec 18–30, not selected','Light purple tint background, purple text'],
+['Selected start / end','Tapped by member','Solid purple fill, white text, full opacity'],
+['Selected mid-range','Between first and last tap','Lighter purple fill, purple text'],
+['Submit button — disabled','Zero dates selected','Button at 40% opacity, pointer-events none'],
+['Submit button — active','One or more dates selected','Full opacity, tappable'],
+['Selection summary','Any selection','Live text: "Dec 20–22 · 3 days" below calendar'],
+].map(([n,t,v])=>`<div class="state-row">
+<div class="sc nm">${n}</div><div class="sc tr">${t}</div><div class="sc vi">${v}</div></div>`).join('')}
+</div>
+
+<!-- DATE OVERLAP CARD STATES -->
+<div style="font-size:13px;font-weight:500;color:var(--t);margin-bottom:10px;margin-top:20px">Dashboard — date overlap card</div>
+<div class="state-block" style="margin-bottom:20px">
+<div class="state-hdr"><span>Date overlap states</span><small>On organizer dashboard</small></div>
+<div class="state-row cols">
+<div class="sc nm">State</div><div class="sc tr">Trigger</div><div class="sc vi">Visual</div></div>
+${[
+['Collecting','Responses incoming, not all in','Best overlap shown live, "Lock dates" button visible'],
+['Auto-locked','All 6 members submit dates','Lock pill appears, "Edit dates" button replaces lock button'],
+['Organizer-locked','Organizer taps "Lock dates"','Same as auto-locked'],
+['Edit mode','Organizer taps "Edit dates"','Lock pill disappears, overlap recalculates, lock button re-shown'],
+['Vote gate open','Dates locked (either method)','Vote CTA button activates in footer'],
+].map(([n,t,v])=>`<div class="state-row">
+<div class="sc nm">${n}</div><div class="sc tr">${t}</div><div class="sc vi">${v}</div></div>`).join('')}
+</div>
+
+<!-- VOTE CARD STATES -->
+<div style="font-size:13px;font-weight:500;color:var(--t);margin-bottom:10px;margin-top:20px">Destination vote cards</div>
+<div class="states-grid">
+<div class="state-block">
+<div class="state-hdr"><span>During voting</span><small>Member selects destination</small></div>
+${[
+['Default','No selection made','1.5px neutral border, tappable'],
+['Chosen','Member taps card','"Your vote" badge top-right, 2px purple border'],
+['Confirmed','Member taps footer CTA','Routes to results screen'],
+].map(([n,t,v])=>`<div class="state-row"><div class="sc nm">${n}</div><div class="sc" style="grid-column:span 2;color:var(--ts);font-size:10px">${t} — ${v}</div></div>`).join('')}
+</div>
+<div class="state-block">
+<div class="state-hdr"><span>Results screen</span><small>After all have voted</small></div>
+${[
+['Winner group','Max votes','Green border, "Winner" badge, fraction shown'],
+['Minority group','Fewer votes','Neutral border, vote count, avatars grouped'],
+['Unanimous','All same','Header reads "Unanimous", clean layout'],
+['Majority','Split votes','Header reads "Majority wins", all groups shown'],
+].map(([n,t,v])=>`<div class="state-row"><div class="sc nm">${n}</div><div class="sc" style="grid-column:span 2;color:var(--ts);font-size:10px">${t} — ${v}</div></div>`).join('')}
+</div>
+</div>
+
+<!-- BOOKING TRACKER STATES -->
+<div style="font-size:13px;font-weight:500;color:var(--t);margin-bottom:10px;margin-top:8px">Booking tracker row (per member)</div>
+<div class="state-block" style="margin-bottom:8px">
+<div class="state-hdr"><span>Booking row states</span><small>Gate: both dates AND destination must be locked</small></div>
+<div class="state-row cols">
+<div class="sc nm">State</div><div class="sc tr">Trigger</div><div class="sc vi">Visual</div></div>
+${[
+['Fully gated','Destination not yet confirmed','Row muted, pencil at 38% opacity, tooltip explains gate'],
+['Open — nothing booked','Gate lifted, no checkboxes ticked','Pencil active purple, both icons gray'],
+['Expanded','Pencil tapped','Row border turns purple, checkbox rows revealed'],
+['Partial','One checkbox ticked','That icon fills (purple/green), other stays gray'],
+['Complete','Both checkboxes ticked','Both icons filled, status text: "All confirmed"'],
+['Dashboard progress bar','Per-member bar segment','Green = complete, purple = partial, gray = pending'],
+].map(([n,t,v])=>`<div class="state-row">
+<div class="sc nm">${n}</div><div class="sc tr">${t}</div><div class="sc vi">${v}</div></div>`).join('')}
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ SECTION 3: UX NOTES ══════════════════════════════════════════ -->
+<div class="section-label">Section 03</div>
+<div class="section-title">UX notes</div>
+<div class="section-sub">Design decisions with rationale. Each note traces to either a research finding, a system constraint, or an observed failure mode.</div>
+
+<div class="notes-list">
+
+${[
+{cl:'',cat:'Constraint',title:'The 60-second rule is load-bearing, not polish',
+body:'A non-organizer member must be able to participate in under 60 seconds, on mobile, without downloading an app or creating an account. If any feature violates this — including account creation, app store redirect, or forced login — the organizer tax does not reduce. The PWA link model exists entirely to satisfy this constraint. Every interaction on the member flow (date picker, vote card, booking checkbox) is designed for a single thumb in 30 seconds.',
+tag:'Non-negotiable'},
+
+{cl:'s',cat:'Architecture',title:'WhatsApp is the notification layer, not the source of truth',
+body:'100% of respondents use WhatsApp as their primary coordination channel. YaarTrip does not replace WhatsApp — it gives WhatsApp something structured to link to. Results, nudges, and confirmations are pushed back into WA as messages. The trip dashboard is the SSOT. This means the product must work alongside WA, not against it. Never ask users to leave WA permanently.',
+tag:'System design'},
+
+{cl:'',cat:'Calendar',title:'Organizer window highlighting reduces decision paralysis',
+body:'The calendar shows Dec 18–30 in a light purple tint before the member has selected anything. This is the organizer\'s suggested window — not a constraint, just a signal. Members can select dates outside it, but most will naturally anchor to the highlighted range. This reduces the blank-slate paralysis of "pick any dates in December" to "pick from these highlighted ones."',
+tag:'Cognitive load'},
+
+{cl:'g',cat:'Locking',title:'Auto-lock + organizer override balances trust and control',
+body:'Dates lock automatically when all members respond — zero organizer action needed. This is the default happy path. But the organizer gets an "Edit dates" button after lock because real trips have exceptions: a member updated their availability, a calendar conflict surfaced post-submission. The edit button is small and secondary — it should not be the primary path. Destroying the lock is a deliberate action.',
+tag:'Progressive trust'},
+
+{cl:'s',cat:'Activity board',title:'Column headers on the activity board are not optional on mobile',
+body:'Native hover tooltips ("Submitted dates", "Booking done", "Stay booked") are the primary way icons communicate on desktop. On mobile, there is no hover state. The three column headers (calendar / flight / hotel icons) above the member rows serve as persistent visible labels for users who cannot hover. Without them, the icon column is ambiguous on small screens.',
+tag:'Mobile first'},
+
+{cl:'a',cat:'Vote results',title:'Show all vote groups, not just the winner',
+body:'When votes split (Goa 4, Coorg 2), showing only the winner erases the 2 people who wanted something else. They exist in the trip. Showing the minority group — with their avatars — gives the organizer a conversation to have ("Priya and Rahul wanted Coorg — should we plan a backup?"). It also prevents the silent resentment of "I never even knew you voted differently." The grouped view is not consolation — it is operational information.',
+tag:'Transparency'},
+
+{cl:'',cat:'Gate logic',title:'Booking icons unlock only after both locks are active',
+body:'Flight and hotel updates require dates AND destination to be confirmed. Not just one. If dates are locked but destination is still open, booking makes no sense — you don\'t know where you\'re flying to. If destination is chosen but dates are floating, accommodation cannot be confirmed. Both locks are required simultaneously. Icons at 28% opacity with not-allowed cursor communicate the gate without explaining it in text.',
+tag:'State dependency'},
+
+{cl:'g',cat:'Nudge',title:'Nudge is sent once at 24h, not on a loop',
+body:'The system queues a WA nudge to non-responding members at 24 hours. Once only. Repeated nudges create resentment and train members to ignore the tool. The nudge is deduped — if a member responds after the nudge is queued but before it fires, it is cancelled. The organizer sees "Nudged · waiting" as the activity status, not "Nudged 3x."',
+tag:'Behaviour design'},
+
+{cl:'a',cat:'Confirmed screen',title:'Group achievements were removed intentionally',
+body:'Group achievements (Fast Yaars, All In, Full Send) were removed from the confirmed screen. The rationale: gamification belongs in the coordination phase where it drives participation. By the time the trip is confirmed, the goal is to move people to the next action — updating bookings. Celebration mechanics on the confirmed screen compete with the booking CTA and dilute the action signal. Achievements can surface in a post-trip reflection or notification layer instead.',
+tag:'Signal clarity'},
+
+{cl:'s',cat:'Responsive',title:'Same URL, three layouts — mobile, tablet, desktop',
+body:'The PWA link is a single URL. On mobile (most members), it renders as a stacked single-column calendar and voting flow. On tablet, it splits date picker and yaar list into a two-column grid. On desktop, a three-column layout shows dates, overlap surface, and yaar status simultaneously. Layout reflows via CSS media queries — no JS routing, no separate URLs. This is critical because some members will open the WA link on a laptop (via WA Web) and must not see a broken mobile layout.',
+tag:'PWA architecture'},
+
+].map(n=>`<div class="note ${n.cl}">
+<div class="note-n">${n.cat}</div>
+<div class="note-t">${n.title}</div>
+<div class="note-b">${n.body}</div>
+<div style="margin-top:8px"><span class="note-tag">${n.tag}</span></div>
+</div>`).join('')}
+
+</div>
+</div>

@@ -1,0 +1,409 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--P:#534AB7;--PL:#EEEDFE;--PD:#3C3489;
+--A:#993C1D;--AL:#FAECE7;
+--S:#0F6E56;--SL:#E1F5EE;
+--G:#854F0B;--GL:#FAEEDA;
+--bg:#FFFBF5;--bd:rgba(83,74,183,.11);
+}
+.yt{max-width:580px;margin:0 auto;padding:.5rem 0 1.5rem;font-family:var(--font-sans,system-ui,sans-serif)}
+.yn{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.np{font-size:11px;font-weight:500;padding:5px 11px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer}
+.np.on{background:var(--P);color:#fff;border-color:var(--P)}
+.ph{width:322px;height:644px;margin:0 auto;border-radius:38px;border:7px solid #0D0920;overflow:hidden;position:relative;background:var(--bg)}
+.nc{position:absolute;top:0;left:50%;transform:translateX(-50%);width:84px;height:23px;background:#0D0920;border-radius:0 0 15px 15px;z-index:20}
+.hb{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:74px;height:4px;border-radius:2px;background:rgba(0,0,0,.18);z-index:20}
+.sc{display:none;flex-direction:column;height:100%;overflow:hidden}
+.sc.on{display:flex}
+.sr{padding:27px 16px 5px;display:flex;justify-content:space-between;font-size:10px;font-weight:500;flex-shrink:0}
+.sr.lt{color:#888780;background:#fff}
+.sr.dp{color:rgba(255,255,255,.55);background:var(--P)}
+.sr.gr{color:rgba(255,255,255,.55);background:var(--S)}
+.sh{padding:7px 14px 14px;flex-shrink:0;background:#fff;border-bottom:0.5px solid var(--bd)}
+.sh.dp{background:var(--P);border:none;padding-bottom:20px}
+.sh.gr{background:var(--S);border:none;padding-bottom:20px}
+.bd{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
+.bd::-webkit-scrollbar{display:none}
+.fo{padding:8px 12px 16px;flex-shrink:0;background:#fff;border-top:0.5px solid var(--bd)}
+.ca{background:#fff;border-radius:14px;border:0.5px solid var(--bd);padding:13px}
+.ca.p{background:var(--PL);border-color:rgba(83,74,183,.14)}
+.ca.s{background:var(--SL);border-color:rgba(15,110,86,.14)}
+.ca.a{background:var(--AL);border-color:rgba(153,60,29,.14)}
+.ca.g{background:var(--GL);border-color:rgba(133,79,11,.16)}
+.sla{font-size:10px;font-weight:500;color:#888780;letter-spacing:.04em;margin-bottom:8px}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:500;color:#fff;position:relative;flex-shrink:0}
+.av.lg{width:56px;height:56px;font-size:16px}
+.av.md{width:44px;height:44px;font-size:13px}
+.av.sm{width:30px;height:30px;font-size:10px}
+.av.xs{width:22px;height:22px;font-size:8px}
+.rg{position:absolute;inset:-3px;border-radius:50%;border:2.5px solid transparent}
+.rg.gn{border-color:#0F6E56}
+.rg.pd{border-color:#D3D1C7;border-style:dashed}
+.rg.nd{border-color:#993C1D}
+.rg.og{border-color:#534AB7;border-width:3.5px}
+.ch{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.ch.p{background:var(--PL);color:var(--PD)}
+.ch.g{background:var(--SL);color:#085041}
+.ch.a{background:var(--AL);color:#712B13}
+.ch.go{background:var(--GL);color:#633806}
+.ch.wh{background:rgba(255,255,255,.18);color:#fff}
+.bt{width:100%;padding:13px;border-radius:13px;font-size:14px;font-weight:500;border:none;cursor:pointer;color:#fff;transition:transform .1s}
+.bt:active{transform:scale(.97)}
+.bt.bp{background:var(--P)}
+.bt.ba{background:var(--A)}
+.bt.bs{background:var(--S)}
+.bt.bgo{background:var(--G)}
+.bt.bq{background:var(--PL);color:var(--P);border:0.5px solid rgba(83,74,183,.18)}
+.il{width:100%;padding:10px 12px;border-radius:11px;border:1.5px solid var(--bd);background:#fff;font-size:13px;color:#1A1535;outline:none;font-family:inherit}
+.il:focus{border-color:var(--P)}
+.ill{font-size:10px;font-weight:500;color:#888780;margin-bottom:4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cdh{font-size:9px;font-weight:500;color:#C5C3D6;text-align:center;padding:3px 0}
+.dt{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#888780;cursor:pointer;transition:background .08s}
+.dt:hover{background:var(--PL)}
+.dt.sl{background:var(--P);color:#fff;font-weight:500}
+.dt.ht{background:var(--PL);color:var(--P)}
+.dt.em{pointer-events:none;opacity:0}
+.ov{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-radius:10px;margin-bottom:5px;background:var(--bg);border:0.5px solid var(--bd)}
+.ov.bs{background:var(--PL);border-color:rgba(83,74,183,.2)}
+.dc{border-radius:14px;border:1.5px solid var(--bd);overflow:hidden;background:#fff;cursor:pointer;transition:border-color .15s}
+.dc.vt{border-color:var(--P);border-width:2px}
+.lbr{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:0.5px solid var(--bd)}
+.lbr:last-child{border:none}
+.vtr{height:4px;border-radius:2px;background:#E8E6F0;overflow:hidden}
+.vfl{height:4px;border-radius:2px;background:var(--P);transition:width .5s}
+.sys{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.sysc{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:10px 12px}
+.syst{font-size:10px;font-weight:500;color:var(--P);margin-bottom:7px}
+.sysi{font-size:10px;color:var(--color-text-secondary);margin-bottom:4px;padding-left:7px;border-left:2px solid var(--PL);line-height:1.45}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes pp{0%{transform:scale(0)}65%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.45}}
+.fl{animation:fl 3s ease-in-out infinite}
+.pp{animation:pp .42s cubic-bezier(.34,1.56,.64,1) both}
+.pu{animation:pu 2s ease-in-out infinite}
+</style>
+
+<div class="yt">
+<div class="yn" id="yn"></div>
+<div class="ph" id="ph"><div class="nc"></div><div class="hb"></div></div>
+<div class="sys" id="sys"></div>
+</div>
+
+<script>
+const MB=[
+{id:'es',n:'Eshwar',i:'ES',c:'#534AB7',st:'r',ach:'Trip captain',pts:150},
+{id:'ad',n:'Aditya',i:'AD',c:'#993C1D',st:'r',ach:'First',pts:130},
+{id:'pr',n:'Priya', i:'PR',c:'#0F6E56',st:'r',ach:null,pts:80},
+{id:'ne',n:'Neha',  i:'NE',c:'#854F0B',st:'n',ach:null,pts:0},
+{id:'ra',n:'Rahul', i:'RA',c:'#A32D2D',st:'n',ach:null,pts:0},
+{id:'ki',n:'Kiran', i:'KI',c:'#185FA5',st:'p',ach:null,pts:0},
+];
+
+const DS=[
+{id:'goa',  n:'Goa',         hc:'#E6F1FB',tc:'#0C447C',cost:'8,000',hr:'2h flight',tmp:'28°C',vibe:'Beach and nights',  votes:2},
+{id:'coorg',n:'Coorg',       hc:'#D1FAE5',tc:'#065F46',cost:'5,500',hr:'5h drive', tmp:'18°C',vibe:'Mountain chill',     votes:1},
+{id:'pondy',n:'Pondicherry', hc:'#FEF3C7',tc:'#92400E',cost:'6,000',hr:'6h drive', tmp:'26°C',vibe:'French quarter vibes',votes:0},
+];
+
+const ST={scr:0,sel:new Set([20,21,22]),dest:null,cnt:6};
+
+const SCRNS=[{l:'Create'},{l:'Invite'},{l:'Dates'},{l:'Dashboard'},{l:'Vote'},{l:'Confirmed'}];
+
+function rk(m){return m.id==='es'?'og':m.st==='r'?'gn':m.st==='n'?'nd':'pd'}
+
+function avEl(m,sz,fl=''){
+return`<div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+<div class="av ${sz} ${fl}" style="background:${m.c}"><div class="rg ${rk(m)}"></div>${m.i}</div>
+<div style="font-size:9px;color:#888780">${m.n}</div></div>`;}
+
+function dots(ms){
+return`<div style="display:flex;gap:5px;align-items:center">
+${ms.map(m=>`<div style="width:10px;height:10px;border-radius:50%;
+border:1.5px solid ${m.st==='r'?m.c:m.st==='n'?'#993C1D':'#C5C3D6'};
+background:${m.st==='r'?m.c:m.st==='n'?'#FAECE7':'transparent'};
+transition:all .3s"></div>`).join('')}</div>`;}
+
+function S0(){
+return`<div class="sr lt"><span>9:41</span><span style="font-size:9px">● ● ● 98%</span></div>
+<div class="sh">
+<div style="font-size:18px;font-weight:500;color:#0D0920">Start a trip</div>
+<div style="font-size:12px;color:#888780;margin-top:2px">Share a link. Yaars pick dates. You go.</div></div>
+<div class="bd">
+<div class="ca" style="display:flex;gap:13px;align-items:center">
+<div class="av lg fl" style="background:#534AB7"><div class="rg og"></div>ES</div>
+<div>
+<div style="font-size:14px;font-weight:500;color:#0D0920">Eshwar</div>
+<div style="font-size:11px;color:#888780;margin-top:1px">Organizer · Bangalore</div>
+<div style="margin-top:7px;display:flex;gap:5px">
+<span class="ch p">Trip captain</span><span class="ch go">3 trips</span></div></div></div>
+
+<div class="ca" style="display:flex;flex-direction:column;gap:11px">
+<div><div class="ill">Trip name</div><input class="il" value="December Goa"></div>
+<div><div class="ill">Date window (your estimate)</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+<select class="il" style="cursor:pointer"><option>Dec 15</option><option selected>Dec 18</option></select>
+<select class="il" style="cursor:pointer"><option selected>Dec 30</option><option>Jan 2</option></select></div></div>
+<div><div class="ill">Group size (including you)</div>
+<div style="display:flex;align-items:center;gap:10px">
+<button onclick="dC(-1)" style="width:36px;height:36px;border-radius:9px;border:0.5px solid #C5C3D6;background:var(--bg);font-size:16px;cursor:pointer;color:#0D0920;font-weight:500;line-height:1">-</button>
+<span id="gc" style="font-size:18px;font-weight:500;color:#0D0920;min-width:22px;text-align:center">6</span>
+<button onclick="dC(1)" style="width:36px;height:36px;border-radius:9px;border:0.5px solid #C5C3D6;background:var(--bg);font-size:16px;cursor:pointer;color:#0D0920;font-weight:500;line-height:1">+</button></div></div></div>
+
+<div class="ca p">
+<div class="sla">What happens next</div>
+${['Share the link in your WA group — no download, no signup for yaars','Everyone picks available dates in 30 seconds — system finds the overlap','Destination vote, dates locked, trip confirmed under 7 days'].map((t,i)=>
+`<div style="display:flex;gap:9px;margin-bottom:${i<2?'8':'0'}px;align-items:flex-start">
+<div style="min-width:22px;height:22px;border-radius:7px;background:#534AB7;color:#fff;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</div>
+<div style="font-size:12px;color:#1A1535;line-height:1.5;margin-top:3px">${t}</div></div>`).join('')}</div></div>
+<div class="fo"><button class="bt bp" onclick="go(1)">Create trip — get link</button></div>`;}
+
+function S1(){
+const rs=MB.filter(m=>m.st==='r').length;
+return`<div class="sr dp"><span>9:41</span><span style="font-size:9px">● ● ● 98%</span></div>
+<div class="sh dp">
+<div style="font-size:10px;font-weight:500;letter-spacing:.05em;color:rgba(255,255,255,.5)">Eshwar invited you</div>
+<div style="font-size:22px;font-weight:500;color:#fff;margin-top:3px">December Goa</div>
+<div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap">
+<span class="ch go">Dec 18–30 window</span><span class="ch wh">6 yaars</span></div></div>
+<div class="bd">
+<div class="ca">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+<div style="font-size:13px;font-weight:500;color:#0D0920">Group progress</div>
+<div style="font-size:11px;color:#888780">${rs} of ${MB.length} responded</div></div>
+${dots(MB)}
+<div style="font-size:11px;color:#993C1D;font-weight:500;margin-top:10px">Respond first — earn the "First" badge + 50 points</div></div>
+
+<div class="ca">
+<div class="sla">Your yaars</div>
+<div style="display:flex;gap:9px;flex-wrap:wrap">${MB.map(m=>avEl(m,'md')).join('')}</div>
+<div style="margin-top:11px;display:flex;gap:12px;font-size:10px;color:#888780">
+<span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#0F6E56;margin-right:3px;vertical-align:middle"></span>responded</span>
+<span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;border:1.5px dashed #C5C3D6;margin-right:3px;vertical-align:middle"></span>pending</span>
+<span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#993C1D;margin-right:3px;vertical-align:middle"></span>nudged</span></div></div>
+
+<div class="ca a">
+<div style="font-size:13px;font-weight:500;color:#712B13">No app. No signup.</div>
+<div style="font-size:12px;color:#1A1535;margin-top:3px;line-height:1.5">Tap below. Pick your dates. 30 seconds. Your answer moves the whole group forward.</div></div></div>
+<div class="fo"><button class="bt ba" onclick="go(2)">Pick my dates</button></div>`;}
+
+function S2(){
+const days=['S','M','T','W','T','F','S'];
+const arr=[...ST.sel].sort((a,b)=>a-b);
+const rng=arr.length?`Dec ${arr[0]}–${arr[arr.length-1]}`:'none';
+const calH=days.map(d=>`<div class="cdh">${d}</div>`).join('')+
+Array(6).fill(0).map(()=>`<div class="dt em"></div>`).join('')+
+Array.from({length:31},(_,i)=>{const d=i+1;const sl=ST.sel.has(d);const ht=d>=18&&d<=30&&!sl;
+return`<div class="dt ${sl?'sl':ht?'ht':''}" onclick="tD(${d})">${d}</div>`;}).join('');
+return`<div class="sr lt"><span>9:41</span><span style="font-size:9px">● ● ● 98%</span></div>
+<div class="sh" style="display:flex;justify-content:space-between;align-items:center">
+<div><div style="font-size:16px;font-weight:500;color:#0D0920">Your dates</div>
+<div style="font-size:11px;color:#888780">December Goa</div></div>
+<div style="text-align:right">
+<div style="font-size:13px;font-weight:500;color:#534AB7" id="dcnt">${ST.sel.size} days selected</div>
+<div style="font-size:10px;color:#888780" id="drng">${rng}</div></div></div>
+<div class="bd">
+<div class="ca" style="padding:11px">
+<div style="font-size:11px;font-weight:500;color:#0D0920;text-align:center;margin-bottom:9px">December 2024</div>
+<div class="cal" id="cg">${calH}</div></div>
+<div class="ca p" style="display:grid;grid-template-columns:1fr 0.5px 1fr;gap:10px;align-items:center">
+<div style="text-align:center">
+<div style="font-size:10px;font-weight:500;color:#3C3489">Eshwar's window</div>
+<div style="font-size:14px;font-weight:500;color:#534AB7;margin-top:4px">Dec 18–30</div></div>
+<div style="background:rgba(83,74,183,.12);height:32px"></div>
+<div style="text-align:center">
+<div style="font-size:10px;font-weight:500;color:#3C3489">Your pick</div>
+<div style="font-size:14px;font-weight:500;color:#534AB7;margin-top:4px" id="sdis">${rng}</div></div></div>
+<div class="ca g">
+<div style="font-size:11px;font-weight:500;color:#633806">Respond now — +50 yaar points</div>
+<div style="font-size:10px;color:#854F0B;margin-top:3px">First to submit earns the "First" badge</div></div></div>
+<div class="fo"><button class="bt bp" onclick="go(3)">Submit my dates</button></div>`;}
+
+function S3(){
+const dm=[
+{i:'ES',n:'Eshwar',c:'#534AB7',id:'es',st:'r',ach:'Trip captain',pts:150,spd:'Organizer'},
+{i:'AD',n:'Aditya',c:'#993C1D',id:'ad',st:'r',ach:'First',pts:130,spd:'1 min ago'},
+{i:'PR',n:'Priya', c:'#0F6E56',id:'pr',st:'r',ach:null,pts:80, spd:'14 min ago'},
+{i:'NE',n:'Neha',  c:'#854F0B',id:'ne',st:'n',ach:null,pts:0,  spd:'Nudged'},
+{i:'RA',n:'Rahul', c:'#A32D2D',id:'ra',st:'n',ach:null,pts:0,  spd:'Nudged'},
+{i:'KI',n:'Kiran', c:'#185FA5',id:'ki',st:'p',ach:null,pts:0,  spd:'Pending'},
+];
+const rs=dm.filter(m=>m.st==='r').length;
+const srt=[...dm].sort((a,b)=>b.pts-a.pts);
+return`<div class="sr lt"><span>9:41</span><span style="font-size:9px">● ● ● 98%</span></div>
+<div class="sh" style="display:flex;justify-content:space-between;align-items:center">
+<div><div style="font-size:16px;font-weight:500;color:#0D0920">December Goa</div>
+<div style="font-size:11px;color:#888780">Live · organizer view</div></div>
+<div class="av sm" style="background:#534AB7"><div class="rg og"></div>ES</div></div>
+<div class="bd">
+<div class="ca">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+<div style="font-size:13px;font-weight:500;color:#0D0920">Group progress</div>
+<div style="font-size:11px;color:#888780">${rs} of ${dm.length} responded</div></div>
+${dots(dm)}
+<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">
+${dm.map(m=>`<div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+<div class="av sm" style="background:${m.c}">
+<div class="rg ${m.id==='es'?'og':m.st==='r'?'gn':m.st==='n'?'nd':'pd'}"></div>${m.i}</div>
+<div style="font-size:8px;color:#888780">${m.n}</div></div>`).join('')}</div></div>
+
+<div class="ca">
+<div class="sla">Date overlap</div>
+<div class="ov bs">
+<div><div style="font-size:15px;font-weight:500;color:#534AB7">Dec 20–22</div>
+<div style="font-size:9px;color:#3C3489;margin-top:1px">Best window</div></div>
+<div style="display:flex;align-items:center">
+${dm.filter(m=>m.st==='r').slice(0,3).map((m,i)=>`<div class="av xs" style="background:${m.c};border:1.5px solid #fff;margin-left:${i?'-4':'0'}px">${m.i}</div>`).join('')}
+<span style="font-size:10px;color:#534AB7;font-weight:500;margin-left:6px">3 yaars</span></div></div>
+<div class="ov">
+<div><div style="font-size:13px;font-weight:500;color:#0D0920">Dec 23–24</div>
+<div style="font-size:9px;color:#888780;margin-top:1px">Alternate</div></div>
+<span style="font-size:10px;color:#888780">2 yaars</span></div></div>
+
+<div class="ca">
+<div class="sla">Leaderboard</div>
+${srt.filter(m=>m.pts>0).map((m,i)=>`
+<div class="lbr">
+<div style="font-size:10px;color:#C5C3D6;min-width:14px;font-weight:500">${i+1}</div>
+<div class="av sm" style="background:${m.c}"><div class="rg gn"></div>${m.i}</div>
+<div style="flex:1">
+<div style="font-size:12px;font-weight:500;color:#0D0920">${m.n}${m.ach?` <span class="ch p" style="font-size:9px">${m.ach}</span>`:''}</div>
+<div style="font-size:10px;color:#888780">${m.spd}</div></div>
+<div style="font-size:12px;font-weight:500;color:#854F0B">+${m.pts}</div></div>`).join('')}
+<div class="lbr">
+<div style="font-size:10px;color:#C5C3D6;min-width:14px">—</div>
+<div style="display:flex;gap:3px">
+${dm.filter(m=>m.pts===0).map(m=>`<div class="av xs" style="background:${m.c};opacity:.3">${m.i}</div>`).join('')}</div>
+<div style="flex:1"><div style="font-size:11px;color:#888780">Neha, Rahul, Kiran</div>
+<div style="font-size:9px;color:#C5C3D6">Nudged · waiting</div></div>
+<div style="font-size:11px;color:#C5C3D6">—</div></div></div>
+
+<div class="ca s">
+<div style="font-size:11px;font-weight:500;color:#085041">3 more responses — dates lock automatically</div>
+<div style="font-size:10px;color:#0F6E56;margin-top:3px;opacity:.8">Nudge sent to Neha + Rahul · Kiran queued at 24h</div></div></div>
+<div class="fo" style="display:flex;gap:7px">
+<button class="bt bq" style="flex:0 0 auto;width:auto;padding:13px 14px;font-size:12px" onclick="go(4)">Skip</button>
+<button class="bt bp" style="flex:1" onclick="go(4)">Call the vote</button></div>`;}
+
+function S4(){
+const tv=DS.reduce((a,d)=>a+d.votes,0);
+const rs=MB.filter(m=>m.st==='r').length;
+return`<div class="sr lt"><span>9:41</span><span style="font-size:9px">● ● ● 98%</span></div>
+<div class="sh">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+<div style="font-size:13px;font-weight:500;color:#0F6E56">Dates locked</div>
+<span class="ch g">Dec 20–22</span></div>
+<div style="font-size:16px;font-weight:500;color:#0D0920">Where are we going?</div>
+<div style="font-size:11px;color:#888780">One tap. No re-litigation.</div></div>
+<div class="bd">
+<div class="ca" style="padding:9px 11px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+<div style="font-size:12px;font-weight:500;color:#0D0920">Group vote</div>
+<div style="font-size:10px;color:#888780">${rs} of ${MB.length} voted</div></div>
+${dots(MB)}</div>
+${DS.map(d=>`
+<div class="dc ${ST.dest===d.id?'vt':''}" onclick="vD('${d.id}')">
+<div style="height:72px;background:${d.hc};display:flex;align-items:flex-end;padding:10px;position:relative">
+${ST.dest===d.id?`<div style="position:absolute;top:9px;right:10px;background:#534AB7;color:#fff;font-size:9px;font-weight:500;padding:2px 8px;border-radius:20px">Your vote</div>`:''}
+<div style="position:absolute;right:12px;bottom:10px;display:flex;gap:3px">
+${Array.from({length:d.votes},(_,i)=>`<div style="width:7px;height:7px;border-radius:50%;background:${d.tc};opacity:.45"></div>`).join('')}</div>
+<div><div style="font-size:18px;font-weight:500;color:${d.tc}">${d.n}</div>
+<div style="font-size:10px;color:${d.tc};opacity:.65;margin-top:1px">${d.vibe}</div></div></div>
+<div style="padding:10px 12px">
+<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">
+<span style="font-size:9px;font-weight:500;padding:2px 8px;border-radius:20px;background:#EEEDFE;color:#3C3489">Rs.${d.cost}/pp</span>
+<span style="font-size:9px;font-weight:500;padding:2px 8px;border-radius:20px;background:#EEEDFE;color:#3C3489">${d.hr}</span>
+<span style="font-size:9px;font-weight:500;padding:2px 8px;border-radius:20px;background:#EEEDFE;color:#3C3489">${d.tmp}</span></div>
+<div style="display:flex;justify-content:space-between;font-size:9px;color:#888780;margin-bottom:3px">
+<span>${d.votes} vote${d.votes!==1?'s':''}</span>
+<span>${tv>0?Math.round(d.votes/tv*100):0}%</span></div>
+<div class="vtr"><div class="vfl" style="width:${tv>0?Math.round(d.votes/tv*100):0}%"></div></div></div></div>`).join('')}
+<div class="ca p" style="padding:9px 12px">
+<div style="font-size:10px;font-weight:500;color:#3C3489">Unanimous vote unlocks "All in" group achievement</div></div></div>
+<div class="fo"><button class="bt bp" onclick="go(5)">Confirm my vote</button></div>`;}
+
+function S5(){
+const all=[{i:'ES',c:'#534AB7'},{i:'AD',c:'#993C1D'},{i:'PR',c:'#0F6E56'},
+{i:'NE',c:'#854F0B'},{i:'RA',c:'#A32D2D'},{i:'KI',c:'#185FA5'}];
+return`<div class="sr gr"><span>9:41</span><span style="font-size:9px">● ● ● 98%</span></div>
+<div class="sh gr" style="text-align:center">
+<div style="font-size:10px;font-weight:500;letter-spacing:.05em;color:rgba(255,255,255,.5)">Trip confirmed</div>
+<div style="font-size:26px;font-weight:500;color:#fff;margin-top:4px" class="pp">Goa it is</div>
+<div style="font-size:12px;color:rgba(255,255,255,.65);margin-top:5px">Dec 20–22 · 6 yaars · 3 nights</div></div>
+<div class="bd">
+<div class="ca" style="text-align:center;padding:16px 13px">
+<div class="sla" style="text-align:center">All yaars confirmed</div>
+<div style="display:flex;justify-content:center;gap:9px;flex-wrap:wrap">
+${all.map(m=>`<div class="av md fl" style="background:${m.c};outline:2.5px solid #0F6E56;outline-offset:2px">${m.i}</div>`).join('')}</div></div>
+<div class="ca s">
+<div class="sla" style="color:#085041">Group achievements</div>
+${[{b:'Fast yaars',d:'All responded within 24h · +200 group points'},
+{b:'All in',d:'Unanimous destination vote · +150 points'},
+{b:'Full send',d:'Trip confirmed under 7 days · +500 points'}].map(a=>
+`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;background:#fff;border-radius:10px;border:0.5px solid rgba(15,110,86,.14);margin-bottom:6px">
+<div style="font-size:10px;font-weight:500;color:#0F6E56;min-width:62px;flex-shrink:0">${a.b}</div>
+<div style="font-size:10px;color:#888780;line-height:1.4">${a.d}</div></div>`).join('')}</div>
+<div class="ca">
+<div class="sla">Next steps</div>
+<div style="display:flex;flex-direction:column;gap:7px">
+<button class="bt bp" style="padding:11px;font-size:13px">Book on MakeMyTrip</button>
+<button class="bt bq" style="padding:11px;font-size:13px">Split expenses via SplitKaro</button></div></div>
+<div class="ca g">
+<div style="font-size:13px;font-weight:500;color:#633806">Share how you planned this</div>
+<div style="font-size:11px;color:#854F0B;margin-top:3px">Another organizer is drowning in WhatsApp right now.</div>
+<button class="bt bgo" style="margin-top:10px;padding:11px;font-size:13px;color:#fff">Copy referral link</button></div></div>`;}
+
+const FN=[S0,S1,S2,S3,S4,S5];
+
+function go(i){
+ST.scr=i;
+const ph=document.getElementById('ph');
+const old=ph.querySelector('.sc');
+if(old)old.remove();
+const div=document.createElement('div');
+div.className='sc on';
+div.innerHTML=FN[i]();
+ph.appendChild(div);
+document.querySelectorAll('.np').forEach((p,j)=>p.classList.toggle('on',j===i));
+}
+
+function rNav(){
+document.getElementById('yn').innerHTML=
+SCRNS.map((s,i)=>`<button class="np${i===0?' on':''}" onclick="go(${i})">${s.l}</button>`).join('');}
+
+function rSys(){
+const itm=[
+{t:'Events & triggers',i:['Dashboard created → link generated → member taps → date submitted → overlap recalculates → dates locked → voting unlocks → destination confirmed → referral prompt']},
+{t:'Loops',i:['Reinforcing: responses → overlap improves → dates lock → trip happens → referral → new organizers','Balancing: silence at 24h → nudge fires → member re-engages → trip stays alive']},
+{t:'What breaks it',i:['Member never taps link — adoption wall','Zero date overlap — no exit state defined','Destination vote tie — no tiebreaker','Organizer disappears mid-flow']},
+];
+document.getElementById('sys').innerHTML=itm.map(s=>
+`<div class="sysc"><div class="syst">${s.t}</div>
+${s.i.map(x=>`<div class="sysi">${x}</div>`).join('')}</div>`).join('');}
+
+window.dC=function(d){
+ST.cnt=Math.max(2,Math.min(12,ST.cnt+d));
+const el=document.getElementById('gc');if(el)el.textContent=ST.cnt;};
+
+window.tD=function(d){
+if(ST.sel.has(d))ST.sel.delete(d);else ST.sel.add(d);
+document.querySelectorAll('#cg .dt').forEach(c=>{
+const n=parseInt(c.textContent);
+if(!isNaN(n)){
+c.className='dt'+(ST.sel.has(n)?' sl':n>=18&&n<=30?' ht':'');
+c.onclick=()=>tD(n);}
+});
+const a=[...ST.sel].sort((x,y)=>x-y);
+const rng=a.length?`Dec ${a[0]}–${a[a.length-1]}`:'none';
+const dc=document.getElementById('dcnt');
+const dr=document.getElementById('drng');
+const sd=document.getElementById('sdis');
+if(dc)dc.textContent=`${ST.sel.size} days selected`;
+if(dr)dr.textContent=rng;if(sd)sd.textContent=rng;};
+
+window.vD=function(id){ST.dest=id;go(4);};
+
+rNav();go(0);rSys();
+</script>

@@ -1,0 +1,240 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--P:#534AB7;--PL:#EEEDFE;--PD:#3C3489;--A:#993C1D;--AL:#FAECE7;--S:#0F6E56;--SL:#E1F5EE;--G:#854F0B;--GL:#FAEEDA;--bd:rgba(83,74,183,.11)}
+.yt{max-width:580px;margin:0 auto;padding:.5rem 0 1.5rem;font-family:var(--font-sans,system-ui,sans-serif)}
+.yn{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.np{font-size:11px;font-weight:500;padding:5px 11px;border-radius:20px;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer}
+.np.on{background:var(--P);color:#fff;border-color:var(--P)}
+.ph{width:322px;height:644px;margin:0 auto;border-radius:38px;border:7px solid #0D0920;overflow:hidden;position:relative;background:#FFFBF5}
+.nc{position:absolute;top:0;left:50%;transform:translateX(-50%);width:84px;height:23px;background:#0D0920;border-radius:0 0 15px 15px;z-index:20}
+.hb{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:74px;height:4px;border-radius:2px;background:rgba(0,0,0,.18);z-index:20}
+.sc{display:none;flex-direction:column;height:100%;overflow:hidden}
+.sc.on{display:flex}
+.sr{padding:27px 16px 5px;display:flex;justify-content:space-between;font-size:10px;font-weight:500;flex-shrink:0}
+.sr.lt{color:#888780;background:#fff}
+.sh{padding:7px 14px 14px;flex-shrink:0;background:#fff;border-bottom:0.5px solid var(--bd)}
+.bd{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
+.bd::-webkit-scrollbar{display:none}
+.fo{padding:8px 12px 16px;flex-shrink:0;background:#fff;border-top:0.5px solid var(--bd)}
+.ca{background:#fff;border-radius:14px;border:0.5px solid var(--bd);padding:13px}
+.lkp{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;border-radius:20px;font-size:10px;font-weight:500;background:#E1F5EE;color:#085041}
+.bt{width:100%;padding:13px;border-radius:13px;font-size:14px;font-weight:500;border:none;cursor:pointer;color:#fff;transition:transform .1s}
+.bt:active{transform:scale(.97)}
+.bt.bp{background:var(--P)}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:500;color:#fff;position:relative;flex-shrink:0}
+.ch.wh{background:rgba(255,255,255,.18);color:#fff;display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.ch.go{background:#FAEEDA;color:#633806;display:inline-flex;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+/* ── vote card ── */
+.vc{border-radius:14px;border:1.5px solid var(--bd);overflow:hidden;background:#fff;cursor:pointer;transition:border-color .12s,transform .1s;position:relative}
+.vc:active{transform:scale(.98)}
+.vc.chosen{border-color:var(--P);border-width:2px}
+.vc-voted{position:absolute;top:9px;right:10px;font-size:9px;font-weight:500;padding:2px 9px;border-radius:20px;background:#534AB7;color:#fff;z-index:2;pointer-events:none}
+.vc-body{display:flex;align-items:center;padding:13px 13px 10px;gap:12px}
+.vc-icon-wrap{width:52px;height:52px;border-radius:12px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.vc-text{flex:1;min-width:0}
+.vc-foot{padding:0 13px 11px}
+.vtr{height:4px;border-radius:2px;background:#EEEDFE;overflow:hidden}
+.vfl{height:4px;border-radius:2px;background:var(--P)}
+</style>
+
+<div class="yt">
+<div class="yn" id="yn"></div>
+<div class="ph" id="ph"><div class="nc"></div><div class="hb"></div></div>
+</div>
+
+<script>
+const LOCK_SVG=`<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="2" y="4.5" width="6" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M3 4.5V3a2 2 0 014 0v1.5" stroke="currentColor" stroke-width="1.2"/></svg>`;
+
+/* 52×52 scene icons — same cartoon language, compact */
+const ICONS={
+goa:`<svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg" width="52" height="52">
+<rect width="52" height="52" rx="12" fill="#BEE3F8"/>
+<path d="M0 52 L0 34 Q10 27 18 34 Q26 40 34 34 Q42 28 52 32 L52 52Z" fill="#38BEC9" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M20 52 Q28 44 36 47 Q44 50 52 46 L52 52Z" fill="#FBBE2E" stroke="#1A1A1A" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="38" cy="17" r="7" fill="#FBBE2E" stroke="#1A1A1A" stroke-width="2"/>
+<path d="M38 32 L38 10" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+<path d="M38 17 A7 7 0 0 1 45 10 Z" fill="#FF5FA3"/>
+<path d="M38 17 A7 7 0 0 0 31 10 Z" fill="#fff"/>
+<path d="M38 17 A7 7 0 0 1 45 24 Z" fill="#fff"/>
+<path d="M38 17 A7 7 0 0 0 31 24 Z" fill="#FF5FA3"/>
+<circle cx="38" cy="17" r="7" fill="none" stroke="#1A1A1A" stroke-width="1.8"/>
+<circle cx="38" cy="17" r="1.8" fill="#1A1A1A"/>
+<line x1="5" y1="42" x2="13" y2="42" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="8" y1="47" x2="17" y2="47" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="30" cy="49" r="1.5" fill="#C4850A" opacity=".8"/>
+<circle cx="38" cy="50" r="1.2" fill="#C4850A" opacity=".8"/>
+</svg>`,
+
+coorg:`<svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg" width="52" height="52">
+<rect width="52" height="52" rx="12" fill="#C8E8FF"/>
+<ellipse cx="20" cy="13" rx="12" ry="7" fill="#fff" stroke="#1A1A1A" stroke-width="1.5"/>
+<polygon points="26,36 8,52 44,52" fill="#2D6A4F" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>
+<polygon points="26,36 19,46 33,46" fill="#fff" stroke="#1A1A1A" stroke-width="1.3" stroke-linejoin="round" opacity=".7"/>
+<path d="M0 52 Q12 42 22 46 Q34 50 52 44 L52 52Z" fill="#40916C" stroke="#1A1A1A" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="9" y="43" width="4" height="9" fill="#5C3D11" stroke="#1A1A1A" stroke-width="1.3"/>
+<polygon points="11,34 5,47 17,47" fill="#1B4332" stroke="#1A1A1A" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="39" y="44" width="4" height="8" fill="#5C3D11" stroke="#1A1A1A" stroke-width="1.3"/>
+<polygon points="41,35 35,48 47,48" fill="#1B4332" stroke="#1A1A1A" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>`,
+
+pondy:`<svg viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg" width="52" height="52">
+<rect width="52" height="52" rx="12" fill="#FFF3E0"/>
+<rect x="0" y="46" width="52" height="6" fill="#E8D5A3" stroke="#1A1A1A" stroke-width="1.5"/>
+<rect x="8" y="25" width="36" height="23" fill="#FAE588" stroke="#1A1A1A" stroke-width="1.8"/>
+<polygon points="5,25 26,8 47,25" fill="#FFB7CC" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="8" y="25" width="36" height="4" fill="#F0C040" stroke="#1A1A1A" stroke-width="1.2"/>
+<rect x="11" y="29" width="7" height="19" rx="1" fill="#fff" stroke="#1A1A1A" stroke-width="1.5"/>
+<rect x="34" y="29" width="7" height="19" rx="1" fill="#fff" stroke="#1A1A1A" stroke-width="1.5"/>
+<rect x="21" y="33" width="10" height="10" rx="1" fill="#40B4C8" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="26" y1="33" x2="26" y2="43" stroke="#1A1A1A" stroke-width="1.2"/>
+<line x1="21" y1="38" x2="31" y2="38" stroke="#1A1A1A" stroke-width="1"/>
+<path d="M21 48 L21 43 Q26 38 31 43 L31 48Z" fill="#40B4C8" stroke="#1A1A1A" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="26" cy="16" r="2.5" fill="#fff" stroke="#1A1A1A" stroke-width="1.2"/>
+</svg>`};
+
+const DS=[
+{id:'goa',  n:'Goa',        vibe:'Beach and nights', type:'Beach',   typeBg:'#E6F1FB',typeTc:'#0C447C', votes:4},
+{id:'coorg',n:'Coorg',      vibe:'Mountain chill',   type:'Scenic',  typeBg:'#E1F5EE',typeTc:'#085041', votes:2},
+{id:'pondy',n:'Pondicherry',vibe:'French quarter',   type:'Heritage',typeBg:'#FAEEDA',typeTc:'#633806', votes:0},
+];
+
+/* individual yaar votes — used to show "Voted · Goa" on the card they chose */
+const MB=[
+{id:'es',c:'#534AB7',vote:'goa'},
+{id:'ad',c:'#993C1D',vote:'goa'},
+{id:'pr',c:'#0F6E56',vote:'coorg'},
+{id:'ne',c:'#854F0B',vote:'goa'},
+{id:'ra',c:'#A32D2D',vote:'coorg'},
+{id:'ki',c:'#185FA5',vote:'goa'},
+];
+
+const ST={dest:null,lockedDates:'Dec 20–22',destLocked:false};
+const SCRNS=[{l:'Vote'},{l:'After vote'},{l:'Confirmed'}];
+
+function dots(ms){return`<div style="display:flex;gap:5px">${ms.map(m=>`<div style="width:10px;height:10px;border-radius:50%;background:${m.c}"></div>`).join('')}</div>`;}
+
+/* count how many yaars voted for each dest */
+function tallyFor(id){return MB.filter(m=>m.vote===id).length;}
+
+/* S0: VOTE — compact cards */
+function S0(){
+const total=MB.length;
+return`<div class="sr lt"><span>9:41</span><span>● ● ● 98%</span></div>
+<div class="sh">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+<div style="font-size:13px;font-weight:500;color:#0F6E56">Dates locked</div>
+<span class="lkp">${LOCK_SVG} ${ST.lockedDates}</span></div>
+<div style="font-size:16px;font-weight:500;color:#0D0920">Where are we going?</div>
+<div style="font-size:11px;color:#888780;margin-top:1px">One tap. Highest votes wins.</div></div>
+<div class="bd">
+<div class="ca" style="padding:9px 11px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+<div style="font-size:12px;font-weight:500;color:#0D0920">Group vote</div>
+<div style="font-size:10px;color:#888780">6 of 6 voted</div></div>
+${dots(MB)}</div>
+
+${DS.map(d=>{
+const v=tallyFor(d.id);
+const pct=Math.round(v/total*100);
+const chosen=ST.dest===d.id;
+/* yaars who voted for this dest */
+const voters=MB.filter(m=>m.vote===d.id);
+return`<div class="vc ${chosen?'chosen':''}" onclick="vD('${d.id}')">
+${chosen?`<div class="vc-voted">Your vote · ${d.n}</div>`:''}
+<div class="vc-body">
+  <div style="flex:1;min-width:0">
+    <div style="font-size:18px;font-weight:500;color:#0D0920;margin-bottom:3px">${d.n}</div>
+    <div style="font-size:11px;color:#888780;margin-bottom:6px">${d.vibe}</div>
+    <span style="font-size:9px;font-weight:500;padding:2px 9px;border-radius:20px;background:${d.typeBg};color:${d.typeTc}">${d.type}</span>
+  </div>
+  <div class="vc-icon-wrap" style="background:${d.typeBg}">${ICONS[d.id]}</div>
+</div>
+<div class="vc-foot">
+  ${v>0?`<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+    <div style="display:flex;gap:3px">${voters.slice(0,6).map(m=>`<div class="av" style="background:${m.c};width:18px;height:18px;font-size:7px">${m.id.slice(0,2).toUpperCase()}</div>`).join('')}</div>
+    <div style="font-size:9px;color:#888780">${v} vote${v!==1?'s':''} · ${pct}%</div>
+  </div>`:`<div style="font-size:9px;color:#C5C3D6;margin-bottom:6px">No votes yet</div>`}
+  <div class="vtr"><div class="vfl" style="width:${pct}%"></div></div>
+</div></div>`;}).join('')}
+</div>
+<div class="fo"><button class="bt bp" onclick="confirmDest()">Confirm destination</button></div>`;}
+
+/* S1: SAME SCREEN AFTER MEMBER VOTES — show "Your vote" badge */
+function S1(){
+ST.dest='goa';
+const total=MB.length;
+return`<div class="sr lt"><span>9:41</span><span>● ● ● 98%</span></div>
+<div class="sh">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+<div style="font-size:13px;font-weight:500;color:#0F6E56">Dates locked</div>
+<span class="lkp">${LOCK_SVG} ${ST.lockedDates}</span></div>
+<div style="font-size:16px;font-weight:500;color:#0D0920">Where are we going?</div>
+<div style="font-size:11px;color:#888780;margin-top:1px">One tap. Highest votes wins.</div></div>
+<div class="bd">
+<div class="ca" style="padding:9px 11px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+<div style="font-size:12px;font-weight:500;color:#0D0920">Group vote</div>
+<div style="font-size:10px;color:#888780">6 of 6 voted</div></div>
+${dots(MB)}</div>
+${DS.map(d=>{
+const v=tallyFor(d.id);const pct=Math.round(v/total*100);const chosen=d.id==='goa';
+const voters=MB.filter(m=>m.vote===d.id);
+return`<div class="vc ${chosen?'chosen':''}" style="${chosen?'':'opacity:.75'}">
+${chosen?`<div class="vc-voted" style="background:#534AB7">Your vote · ${d.n}</div>`:''}
+<div class="vc-body">
+  <div style="flex:1;min-width:0">
+    <div style="font-size:18px;font-weight:500;color:#0D0920;margin-bottom:3px">${d.n}</div>
+    <div style="font-size:11px;color:#888780;margin-bottom:6px">${d.vibe}</div>
+    <span style="font-size:9px;font-weight:500;padding:2px 9px;border-radius:20px;background:${d.typeBg};color:${d.typeTc}">${d.type}</span>
+  </div>
+  <div class="vc-icon-wrap" style="background:${d.typeBg}">${ICONS[d.id]}</div>
+</div>
+<div class="vc-foot">
+  ${v>0?`<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+    <div style="display:flex;gap:3px">${voters.slice(0,6).map(m=>`<div class="av" style="background:${m.c};width:18px;height:18px;font-size:7px">${m.id.slice(0,2).toUpperCase()}</div>`).join('')}</div>
+    <div style="font-size:9px;color:#888780">${v} vote${v!==1?'s':''} · ${pct}%</div>
+  </div>`:`<div style="font-size:9px;color:#C5C3D6;margin-bottom:6px">No votes yet</div>`}
+  <div class="vtr"><div class="vfl" style="width:${pct}%"></div></div>
+</div></div>`;}).join('')}
+</div>
+<div class="fo"><button class="bt bp" onclick="go(2)">Confirm destination</button></div>`;}
+
+/* S2: RESULTS */
+function S2(){
+const tally={};DS.forEach(d=>tally[d.id]=0);MB.forEach(m=>{if(m.vote)tally[m.vote]++;});
+const maxV=Math.max(...Object.values(tally));const winId=DS.find(d=>tally[d.id]===maxV)?.id;
+const winD=DS.find(d=>d.id===winId);const allSame=tally[winId]===MB.length;
+const groups=DS.map(d=>({...d,votes:tally[d.id],yaars:MB.filter(m=>m.vote===d.id)})).filter(d=>d.votes>0).sort((a,b)=>b.votes-a.votes);
+return`<div class="sr" style="color:rgba(255,255,255,.55);background:var(--S)"><span>9:41</span><span>● ● ● 98%</span></div>
+<div class="sh" style="background:var(--S);border:none;padding-bottom:20px;text-align:center">
+<div style="font-size:10px;font-weight:500;letter-spacing:.05em;color:rgba(255,255,255,.5)">${allSame?'Unanimous':'Majority wins'}</div>
+<div style="font-size:24px;font-weight:500;color:#fff;margin-top:4px">${winD.n} confirmed</div>
+<div style="font-size:12px;color:rgba(255,255,255,.65);margin-top:5px">Dec 20–22 · ${tally[winId]} of ${MB.length} voted this</div></div>
+<div class="bd">
+<div class="ca" style="padding:10px">
+<div style="font-size:10px;font-weight:500;color:#888780;margin-bottom:10px;padding:0 3px">How the group voted</div>
+${groups.map((d,i)=>{const isW=d.id===winId;
+return`<div style="border-radius:13px;border:0.5px solid ${isW?'rgba(15,110,86,.3)':'var(--bd)'};padding:11px 13px;background:${isW?'#F0FBF7':'#fff'};margin-bottom:${i<groups.length-1?'7':'0'}px">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+<div class="vc-icon-wrap" style="background:${d.typeBg};width:40px;height:40px;border-radius:10px">${ICONS[d.id].replace('width="52" height="52"','width="40" height="40"')}</div>
+<div style="flex:1"><div style="display:flex;align-items:center;gap:6px">
+<div style="font-size:13px;font-weight:500;color:#0D0920">${d.n}</div>
+${isW?`<span style="font-size:9px;font-weight:600;padding:2px 7px;border-radius:20px;background:#0F6E56;color:#fff">Winner</span>`:`<span style="font-size:9px;color:#888780">${d.votes} vote${d.votes!==1?'s':''}</span>`}
+</div><div style="font-size:10px;color:#888780;margin-top:1px">${d.type} · ${d.vibe}</div></div>
+${isW?`<div style="font-size:13px;font-weight:600;color:#0F6E56">${d.votes}/${MB.length}</div>`:''}</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">${d.yaars.map(m=>`<div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+<div class="av" style="background:${m.c};width:28px;height:28px;font-size:9px;${isW?'outline:2px solid #0F6E56;outline-offset:2px':''}">${m.id.slice(0,2).toUpperCase()}</div></div>`).join('')}</div>
+</div>`;}).join('')}</div>
+<div class="ca" style="border:1.5px solid #534AB7;background:var(--PL)">
+<div style="font-size:13px;font-weight:500;color:#0D0920">Dates and destination locked</div>
+<div style="font-size:11px;color:#3C3489;margin-top:4px;line-height:1.6">Each yaar can now update their flight and hotel status.</div>
+<button class="bt bp" style="margin-top:11px;padding:12px;font-size:13px">Open booking tracker</button></div></div>`;}
+
+const FN=[S0,S1,S2];
+window.vD=function(id){ST.dest=id;go(0);};
+window.confirmDest=function(){ST.destLocked=true;go(1);};
+function go(i){const ph=document.getElementById('ph');const old=ph.querySelector('.sc');if(old)old.remove();const d=document.createElement('div');d.className='sc on';d.innerHTML=FN[i]();ph.appendChild(d);document.querySelectorAll('.np').forEach((p,j)=>p.classList.toggle('on',j===i));}
+function rNav(){document.getElementById('yn').innerHTML=SCRNS.map((s,i)=>`<button class="np${i===0?' on':''}" onclick="go(${i})">${s.l}</button>`).join('');}
+rNav();go(0);
+</script>

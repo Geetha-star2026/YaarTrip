@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  .theme {
+    --font-heading: var(--font-sans);
+    --font-sans: var(--font-sans);
+  }
+  :root {
+    --background: #FFFBF5;
+    --foreground: #0D0920;
+    --card: #ffffff;
+    --card-foreground: #0D0920;
+    --popover: #ffffff;
+    --popover-foreground: #0D0920;
+    --primary: #534AB7;
+    --primary-foreground: #ffffff;
+    --secondary: #EEEDFE;
+    --secondary-foreground: #3C3489;
+    --muted: #F1EFE8;
+    --muted-foreground: #888780;
+    --accent: #993C1D;
+    --accent-foreground: #ffffff;
+    --destructive: #A32D2D;
+    --border: #e2e0d9;
+    --input: #e2e0d9;
+    --ring: #534AB7;
+    --radius: 0.875rem;
+  }
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in oklch, var(--ring) 50%, transparent);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
