@@ -134,29 +134,40 @@ export default function ResultsPage() {
                         </span>
                       ) : null}
                     </div>
-                    <div className="text-xs text-yt-text-muted mt-0.5">
-                      {count} vote{count !== 1 ? "s" : ""} · {members.length > 0 ? Math.round((count / members.length) * 100) : 0}%
-                    </div>
+                    {dest.vibe && (
+                      <div className="text-xs text-yt-text-muted mt-0.5">
+                        {dest.type} · {dest.vibe}
+                      </div>
+                    )}
+                    {!dest.vibe && (
+                      <div className="text-xs text-yt-text-muted mt-0.5">
+                        {count} vote{count !== 1 ? "s" : ""}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Vote fraction */}
+                  <div className="text-sm font-medium text-yt-text-muted flex-shrink-0">
+                    {count}/{members.length}
                   </div>
                 </div>
 
-                {/* Voter avatars */}
+                {/* Voter avatars with names */}
                 {voters.length > 0 && (
-                  <div className="flex items-center gap-2 mt-3 pt-3 border-t border-yt-border">
-                    <div className="flex -space-x-1.5">
-                      {voters.map((m) => (
+                  <div className="flex gap-3 mt-3 pt-3 border-t border-yt-border">
+                    {voters.map((m) => (
+                      <div key={m.id} className="flex flex-col items-center gap-1">
                         <div
-                          key={m.id}
-                          className="w-6 h-6 rounded-full flex items-center justify-center text-[8px] font-medium text-white border-2 border-white"
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-[8px] font-medium text-white"
                           style={{ backgroundColor: m.avatar_color }}
                         >
                           {getInitials(m.display_name)}
                         </div>
-                      ))}
-                    </div>
-                    <span className="text-[10px] text-yt-text-muted">
-                      {voters.map((m) => m.display_name.split(" ")[0]).join(", ")}
-                    </span>
+                        <span className="text-[9px] text-yt-text-muted max-w-[48px] truncate">
+                          {m.display_name.split(" ")[0]}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 )}
               </Card>
@@ -170,7 +181,7 @@ export default function ResultsPage() {
                 Dates and destination locked
               </div>
               <div className="text-xs text-yt-gold-dark/70 mt-1">
-                Each yaar can now update their flight and hotel status.
+                Each yaar can now update their flight and hotel status so the group knows who still needs to book.
               </div>
               <Button
                 onClick={() => router.push(`/trip/${slug}/bookings`)}

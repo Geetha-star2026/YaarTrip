@@ -50,18 +50,24 @@ export async function POST(request: Request) {
   const tiedDestinations = sorted.filter(([, count]) => count === topCount);
   const isTie = tiedDestinations.length > 1;
 
-  if (isTie) {
-    // Don't confirm — return tie info so dashboard can show discussion prompt
-    return NextResponse.json({
-      success: true,
-      is_tie: true,
-      tied_destinations: tiedDestinations.map(([id]) => id),
-    });
-  }
-
-  // Clear winner — confirm the trip
   const winnerId = sorted[0][0];
 
+  if (isTie) {
+    // Tie: move to confirmed stage but don't set a destination
+    // Results page will detect the tie from vote data
+    const { error } = await supabase
+      .from("trips")
+      .update({ stage: "confirmed" })
+      .eq("id", trip_id);
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true, is_tie: true });
+  }
+
+  // Clear winner — confirm the trip with destination
   const { error } = await supabase
     .from("trips")
     .update({

@@ -147,12 +147,8 @@ export default function VotePage() {
     });
 
     if (res.ok) {
-      const data = await res.json();
-      if (data.is_tie) {
-        setTieMessage("It's a tie! Discuss with your yaars and vote again.");
-      } else {
-        router.push(`/trip/${slug}/results`);
-      }
+      // Always go to results — results page handles both majority and tie
+      router.push(`/trip/${slug}/results`);
     }
   }
 
@@ -347,7 +343,7 @@ export default function VotePage() {
         <div className="max-w-lg mx-auto">
           {isOrganizer && destinations.length >= 2 ? (
             <Button onClick={handleConfirm} disabled={!selectedDest} className="w-full py-3 bg-yt-purple hover:bg-yt-purple-dark text-white font-medium rounded-btn active:scale-[0.97] transition-transform">
-              Confirm destination
+              Confirm vote
             </Button>
           ) : !isOrganizer ? (
             <Button onClick={handleVote} disabled={submitting || !selectedDest} className="w-full py-3 bg-yt-purple hover:bg-yt-purple-dark text-white font-medium rounded-btn active:scale-[0.97] transition-transform">
