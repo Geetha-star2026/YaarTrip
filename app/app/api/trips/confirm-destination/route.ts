@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   const votedMemberIds = new Set(votes.map((v) => v.member_id));
   if (votedMemberIds.size < memberCount) {
     return NextResponse.json(
-      { error: `Waiting for all yaars to vote (${votedMemberIds.size}/${memberCount})` },
+      { error: "All yaars need to vote before confirming" },
       { status: 400 }
     );
   }

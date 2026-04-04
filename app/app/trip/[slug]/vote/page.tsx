@@ -123,9 +123,11 @@ export default function VotePage() {
   }
 
   const [tieMessage] = useState<string | null>(null);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
 
   async function handleConfirm() {
     if (!trip || !memberToken) return;
+    setConfirmError(null);
 
     // Save organizer's vote first before confirming
     if (selectedDest) {
@@ -147,8 +149,10 @@ export default function VotePage() {
     });
 
     if (res.ok) {
-      // Always go to results — results page handles both majority and tie
       router.push(`/trip/${slug}/results`);
+    } else {
+      const data = await res.json();
+      setConfirmError(data.error || "Something went wrong");
     }
   }
 
@@ -162,7 +166,6 @@ export default function VotePage() {
 
   const votedMemberIds = new Set(votes.map((v) => v.member_id));
   const votedCount = votedMemberIds.size;
-  const allVoted = votedCount >= members.length;
 
   return (
     <div className="min-h-screen flex flex-col bg-yt-bg">
@@ -345,14 +348,12 @@ export default function VotePage() {
         <div className="max-w-lg mx-auto">
           {isOrganizer && destinations.length >= 2 ? (
             <>
-              <Button onClick={handleConfirm} disabled={!selectedDest || !allVoted} className="w-full py-3 bg-yt-purple hover:bg-yt-purple-dark text-white font-medium rounded-btn active:scale-[0.97] transition-transform disabled:opacity-50">
+              {confirmError && (
+                <div className="text-xs text-yt-accent text-center mb-2">{confirmError}</div>
+              )}
+              <Button onClick={handleConfirm} disabled={!selectedDest} className="w-full py-3 bg-yt-purple hover:bg-yt-purple-dark text-white font-medium rounded-btn active:scale-[0.97] transition-transform">
                 Confirm vote
               </Button>
-              {!allVoted && (
-                <div className="text-xs text-yt-accent text-center mt-2">
-                  Waiting for all yaars to vote ({votedCount}/{members.length})
-                </div>
-              )}
             </>
           ) : !isOrganizer ? (
             <Button onClick={handleVote} disabled={submitting || !selectedDest} className="w-full py-3 bg-yt-purple hover:bg-yt-purple-dark text-white font-medium rounded-btn active:scale-[0.97] transition-transform">
