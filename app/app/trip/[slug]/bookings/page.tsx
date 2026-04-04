@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useMemberIdentity } from "@/lib/hooks/useMemberIdentity";
 import { Card } from "@/components/ui/card";
@@ -11,6 +11,7 @@ import type { Trip, TripMember, DestinationOption } from "@/types/database";
 
 export default function BookingsPage() {
   const params = useParams();
+  const router = useRouter();
   const slug = params.slug as string;
 
   const [trip, setTrip] = useState<Trip | null>(null);
@@ -132,7 +133,15 @@ export default function BookingsPage() {
       {/* Header */}
       <div className="bg-white border-b border-yt-border px-4 py-3">
         <div className="max-w-lg mx-auto">
-          <h1 className="text-base font-medium text-yt-text">Booking tracker</h1>
+          <div className="flex items-start justify-between">
+            <h1 className="text-base font-medium text-yt-text">Booking tracker</h1>
+            <button
+              onClick={() => router.push(`/trip/${slug}`)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-yt-purple-light text-yt-purple-dark active:scale-[0.97] transition-transform flex-shrink-0"
+            >
+              View dashboard
+            </button>
+          </div>
           <div className="flex items-center gap-2 mt-0.5">
             <span className="text-xs text-yt-text-muted">{trip.name}</span>
             {destination && (
