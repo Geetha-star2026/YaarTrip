@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getInitials } from "@/lib/utils/colors";
 import { formatDateRange } from "@/lib/utils/date-overlap";
-import { getWhatsAppShareUrl } from "@/lib/utils/share";
 import type { Trip, TripMember, DestinationOption, DestinationVote } from "@/types/database";
 
 export default function ResultsPage() {
@@ -66,13 +65,6 @@ export default function ResultsPage() {
   // (confirmed_destination_id could be stale from old logic)
   const actualWinnerId = voteGroups[0]?.dest.id;
   const isWinner = (destId: string) => !isTie && destId === actualWinnerId;
-
-  function copyReferralLink() {
-    const url = typeof window !== "undefined"
-      ? `${window.location.origin}/trip/${slug}`
-      : `https://yaartrip.in/trip/${slug}`;
-    navigator.clipboard.writeText(url);
-  }
 
   return (
     <div className="min-h-screen flex flex-col bg-yt-bg">
@@ -228,29 +220,3 @@ export default function ResultsPage() {
   );
 }
 
-function CheckCircleIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="9" cy="9" r="8" />
-      <path d="M5.5 9.5l2 2 5-5" />
-    </svg>
-  );
-}
-
-function DiscussIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 13.5V5a2 2 0 012-2h8a2 2 0 012 2v5a2 2 0 01-2 2H6.5L3 13.5z" />
-      <path d="M7 7h4M7 9.5h2.5" />
-    </svg>
-  );
-}
-
-function LockIcon() {
-  return (
-    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.2">
-      <rect x="2" y="4.5" width="6" height="5" rx="1" />
-      <path d="M3 4.5V3a2 2 0 014 0v1.5" />
-    </svg>
-  );
-}

@@ -122,7 +122,7 @@ export default function VotePage() {
     router.push(`/trip/${slug}`);
   }
 
-  const [tieMessage, setTieMessage] = useState<string | null>(null);
+  const [tieMessage] = useState<string | null>(null);
 
   async function handleConfirm() {
     if (!trip || !memberToken) return;
