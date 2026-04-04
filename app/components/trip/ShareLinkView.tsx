@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { Trip } from "@/types/database";
-import { getWhatsAppShareUrl } from "@/lib/utils/share";
 
 interface Props {
   trip: Trip;
@@ -109,14 +108,27 @@ export default function ShareLinkView({
           </Card>
 
           {/* WhatsApp Share */}
-          <a
-            href={getWhatsAppShareUrl(trip, "invite")}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            onClick={() => {
+              const text =
+                `Join "${trip.name}" on YaarTrip!\n` +
+                `Dates: ${start}–${end}\n` +
+                `Submit your available dates here:\n${tripUrl}`;
+
+              if (navigator.share) {
+                navigator.share({ text }).catch(() => {});
+              } else {
+                window.open(
+                  `https://wa.me/?text=${encodeURIComponent(text)}`,
+                  "_blank",
+                  "noopener,noreferrer"
+                );
+              }
+            }}
             className="flex items-center justify-center w-full py-3 rounded-btn bg-[#25D366] text-white font-medium text-sm active:scale-[0.97] transition-transform"
           >
             Share on WhatsApp
-          </a>
+          </button>
         </div>
       </div>
 
