@@ -159,8 +159,18 @@ export default function VotePage() {
               </span>
             </div>
           )}
-          <h1 className="text-base font-medium text-yt-text">Where are we going?</h1>
-          <div className="text-xs text-yt-text-muted mt-0.5">One tap. Highest votes wins.</div>
+          <div className="flex items-start justify-between">
+            <div>
+              <h1 className="text-base font-medium text-yt-text">Where are we going?</h1>
+              <div className="text-xs text-yt-text-muted mt-0.5">One tap. Highest votes wins.</div>
+            </div>
+            <button
+              onClick={() => router.push(`/trip/${slug}`)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-yt-purple-light text-yt-purple-dark active:scale-[0.97] transition-transform flex-shrink-0"
+            >
+              View dashboard
+            </button>
+          </div>
         </div>
       </div>
 
