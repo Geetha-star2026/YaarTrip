@@ -174,7 +174,7 @@ export default function DashboardView({
               {bookingGated ? (
                 <div className="text-[9px] text-yt-text-subtle flex items-center gap-1">
                   <LockIcon />
-                  Booking icons unlock after destination
+                  Unlock after destination
                 </div>
               ) : (
                 <div className="text-[10px] text-yt-success">Bookings open</div>

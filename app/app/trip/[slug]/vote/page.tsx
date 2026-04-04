@@ -125,7 +125,20 @@ export default function VotePage() {
   const [tieMessage, setTieMessage] = useState<string | null>(null);
 
   async function handleConfirm() {
-    if (!trip) return;
+    if (!trip || !memberToken) return;
+
+    // Save organizer's vote first before confirming
+    if (selectedDest) {
+      await fetch("/api/votes/cast", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          trip_id: trip.id,
+          member_token: memberToken,
+          destination_id: selectedDest,
+        }),
+      });
+    }
 
     const res = await fetch("/api/trips/confirm-destination", {
       method: "POST",
