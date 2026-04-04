@@ -22,8 +22,17 @@ export function useMemberIdentity(tripId: string) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Reset state when tripId changes to prevent stale data across trips
+    setMember(null);
+    setLoading(true);
+
     const token = getOrCreateToken();
     setMemberToken(token);
+
+    if (!tripId || !token) {
+      setLoading(false);
+      return;
+    }
 
     // Check if this token has a member row for this trip
     async function checkMember() {
@@ -41,9 +50,7 @@ export function useMemberIdentity(tripId: string) {
       setLoading(false);
     }
 
-    if (token) {
-      checkMember();
-    }
+    checkMember();
   }, [tripId]);
 
   const joinTrip = useCallback(

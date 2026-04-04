@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 
-  // Find member
+  // Find member and trip
   const { data: member } = await supabase
     .from("trip_members")
     .select("id")
@@ -23,6 +23,32 @@ export async function POST(request: Request) {
 
   if (!member) {
     return NextResponse.json({ error: "Member not found" }, { status: 404 });
+  }
+
+  // Validate dates are within trip's date window
+  const { data: trip } = await supabase
+    .from("trips")
+    .select("date_window_start, date_window_end, stage")
+    .eq("id", trip_id)
+    .single();
+
+  if (!trip) {
+    return NextResponse.json({ error: "Trip not found" }, { status: 404 });
+  }
+
+  if (trip.stage !== "dates_open") {
+    return NextResponse.json({ error: "Dates are already locked" }, { status: 400 });
+  }
+
+  const windowStart = trip.date_window_start;
+  const windowEnd = trip.date_window_end;
+  const invalidDates = dates.filter((d: string) => d < windowStart || d > windowEnd);
+
+  if (invalidDates.length > 0) {
+    return NextResponse.json(
+      { error: `Dates outside trip window: ${invalidDates.join(", ")}` },
+      { status: 400 }
+    );
   }
 
   // Delete old submissions (for re-submission)
