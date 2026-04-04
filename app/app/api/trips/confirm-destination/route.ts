@@ -50,7 +50,16 @@ export async function POST(request: Request) {
   const tiedDestinations = sorted.filter(([, count]) => count === topCount);
   const isTie = tiedDestinations.length > 1;
 
-  // Winner is the destination with the most votes
+  if (isTie) {
+    // Don't confirm — return tie info so dashboard can show discussion prompt
+    return NextResponse.json({
+      success: true,
+      is_tie: true,
+      tied_destinations: tiedDestinations.map(([id]) => id),
+    });
+  }
+
+  // Clear winner — confirm the trip
   const winnerId = sorted[0][0];
 
   const { error } = await supabase
@@ -65,5 +74,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ success: true, is_tie: isTie });
+  return NextResponse.json({ success: true, is_tie: false, winner_id: winnerId });
 }

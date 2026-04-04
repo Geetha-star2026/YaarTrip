@@ -122,6 +122,8 @@ export default function VotePage() {
     router.push(`/trip/${slug}`);
   }
 
+  const [tieMessage, setTieMessage] = useState<string | null>(null);
+
   async function handleConfirm() {
     if (!trip) return;
 
@@ -132,7 +134,12 @@ export default function VotePage() {
     });
 
     if (res.ok) {
-      router.push(`/trip/${slug}/results`);
+      const data = await res.json();
+      if (data.is_tie) {
+        setTieMessage("It's a tie! Discuss with your yaars and vote again.");
+      } else {
+        router.push(`/trip/${slug}/results`);
+      }
     }
   }
 
@@ -310,6 +317,17 @@ export default function VotePage() {
           )}
         </div>
       </div>
+
+      {/* Tie message */}
+      {tieMessage && (
+        <div className="px-4 pb-2">
+          <div className="max-w-lg mx-auto">
+            <Card className="p-3 bg-yt-gold-light border-yt-gold/20">
+              <div className="text-xs font-medium text-yt-gold-dark">{tieMessage}</div>
+            </Card>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <div className="bg-white border-t border-yt-border px-4 py-3">

@@ -77,24 +77,20 @@ export default function ResultsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-yt-bg">
       {/* Header — green if clear winner, amber if tie */}
-      <div className={`${isTie ? "bg-yt-gold-dark" : "bg-yt-success"} text-white px-4 py-5`}>
+      <div className={`${isTie ? "bg-yt-gold-dark" : "bg-yt-success"} text-white px-4 py-6`}>
         <div className="max-w-lg mx-auto text-center">
-          <div className="flex items-center justify-center gap-2 mb-1">
-            {isTie ? <DiscussIcon /> : <CheckCircleIcon />}
-            <span className="text-xs font-medium uppercase tracking-wider opacity-90">
-              {isTie ? "It's a tie" : "Confirmed"}
-            </span>
+          <div className="text-xs font-medium uppercase tracking-wider opacity-80 mb-2">
+            {isTie ? "It's a tie" : "Majority wins"}
           </div>
-          <h1 className="text-xl font-semibold">
-            {isTie ? "Let's Discuss" : (voteGroups[0]?.dest.name || "Destination confirmed")}
+          <h1 className="text-2xl font-bold">
+            {isTie ? "Let's Discuss" : `${voteGroups[0]?.dest.name || "Destination"} confirmed`}
           </h1>
-          {!isTie && voteGroups[0]?.dest.vibe && (
-            <div className="mt-1.5 text-sm opacity-80">{voteGroups[0].dest.vibe}</div>
-          )}
           {trip.locked_date_start && trip.locked_date_end && (
-            <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-pill bg-white/20 text-sm">
-              <LockIcon />
+            <div className="mt-2 text-sm opacity-90">
               {formatDateRange(trip.locked_date_start, trip.locked_date_end)}
+              {!isTie && topCount > 0 && (
+                <span> · {topCount} of {members.length} voted this</span>
+              )}
             </div>
           )}
         </div>
@@ -104,7 +100,7 @@ export default function ResultsPage() {
       <div className="flex-1 px-4 py-4">
         <div className="max-w-lg mx-auto space-y-3">
           {/* Vote results */}
-          <div className="text-xs font-medium text-yt-text-muted uppercase tracking-wider mb-2">Vote results</div>
+          <div className="text-xs font-medium text-yt-text-muted uppercase tracking-wider mb-2">How the group voted</div>
 
           {voteGroups.map(({ dest, voters, count }) => {
             const won = isWinner(dest.id);
@@ -167,43 +163,53 @@ export default function ResultsPage() {
             );
           })}
 
-          {/* Referral card */}
-          <Card className="p-4 bg-yt-gold-light border-yt-gold/20">
-            <div className="text-sm font-medium text-yt-gold-dark">Share how you planned this</div>
-            <div className="text-xs text-yt-gold-dark/70 mt-1">
-              Your yaars will thank you. Share YaarTrip with another group planning a trip.
-            </div>
-            <div className="flex gap-2 mt-3">
+          {/* Booking CTA card */}
+          {!isTie && (
+            <Card className="p-4 bg-yt-gold-light border-yt-gold/20">
+              <div className="text-sm font-medium text-yt-gold-dark">
+                Dates and destination locked
+              </div>
+              <div className="text-xs text-yt-gold-dark/70 mt-1">
+                Each yaar can now update their flight and hotel status.
+              </div>
               <Button
-                onClick={copyReferralLink}
-                variant="outline"
-                className="flex-1 text-xs border-yt-gold/30 text-yt-gold-dark hover:bg-yt-gold/10"
+                onClick={() => router.push(`/trip/${slug}/bookings`)}
+                className="w-full mt-3 py-2.5 bg-yt-purple hover:bg-yt-purple-dark text-white font-medium rounded-btn active:scale-[0.97] transition-transform"
               >
-                Copy link
+                Open booking tracker
               </Button>
-              <a
-                href={getWhatsAppShareUrl(trip, "confirmed")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
+            </Card>
+          )}
+
+          {/* Tie discussion CTA */}
+          {isTie && (
+            <Card className="p-4 bg-yt-gold-light border-yt-gold/20">
+              <div className="text-sm font-medium text-yt-gold-dark">
+                Let&apos;s discuss destination
+              </div>
+              <div className="text-xs text-yt-gold-dark/70 mt-1">
+                Votes are tied. Discuss with your yaars and vote again.
+              </div>
+              <Button
+                onClick={() => router.push(`/trip/${slug}/vote`)}
+                className="w-full mt-3 py-2.5 bg-yt-purple hover:bg-yt-purple-dark text-white font-medium rounded-btn active:scale-[0.97] transition-transform"
               >
-                <Button className="w-full text-xs bg-yt-gold-dark hover:bg-yt-gold-dark/90 text-white">
-                  Share on WhatsApp
-                </Button>
-              </a>
-            </div>
-          </Card>
+                Back to voting
+              </Button>
+            </Card>
+          )}
         </div>
       </div>
 
-      {/* Footer */}
+      {/* Footer — View Dashboard */}
       <div className="bg-white border-t border-yt-border px-4 py-3">
         <div className="max-w-lg mx-auto">
           <Button
-            onClick={() => router.push(`/trip/${slug}/bookings`)}
-            className="w-full py-3 bg-yt-purple hover:bg-yt-purple-dark text-white font-medium rounded-btn active:scale-[0.97] transition-transform"
+            onClick={() => router.push(`/trip/${slug}`)}
+            variant="outline"
+            className="w-full py-3 border-yt-border text-yt-text font-medium rounded-btn active:scale-[0.97] transition-transform"
           >
-            Open booking tracker
+            View dashboard
           </Button>
         </div>
       </div>

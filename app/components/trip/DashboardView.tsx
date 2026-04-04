@@ -15,6 +15,7 @@ interface Props {
   dateSubmissions: DateSubmission[];
   currentMember: TripMember | null;
   isOrganizer: boolean;
+  isTie?: boolean;
 }
 
 export default function DashboardView({
@@ -23,6 +24,7 @@ export default function DashboardView({
   dateSubmissions,
   currentMember,
   isOrganizer,
+  isTie = false,
 }: Props) {
   const respondedCount = members.filter(
     (m) => m.status === "dates_submitted" || m.status === "voted"
@@ -151,6 +153,18 @@ export default function DashboardView({
             />
           </Card>
 
+          {/* Tie warning — shown where Activity Board hint area is */}
+          {isTie && trip.stage === "voting_open" && (
+            <Card className="p-4 bg-yt-gold-light border-yt-gold/20">
+              <div className="text-sm font-medium text-yt-gold-dark">
+                Let&apos;s discuss destination
+              </div>
+              <div className="text-xs text-yt-gold-dark/70 mt-1">
+                Votes are tied. Discuss with your yaars and revote to break the tie.
+              </div>
+            </Card>
+          )}
+
           {/* Activity Board */}
           <Card className="p-4 bg-white border-yt-border">
             <div className="flex items-center justify-between mb-2">
@@ -160,7 +174,7 @@ export default function DashboardView({
               {bookingGated ? (
                 <div className="text-[9px] text-yt-text-subtle flex items-center gap-1">
                   <LockIcon />
-                  Unlock after destination
+                  Booking icons unlock after destination
                 </div>
               ) : (
                 <div className="text-[10px] text-yt-success">Bookings open</div>

@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useMemberIdentity } from "@/lib/hooks/useMemberIdentity";
-import type { Trip, TripMember, DateSubmission } from "@/types/database";
+import type { Trip, TripMember, DateSubmission, DestinationVote } from "@/types/database";
 import ShareLinkView from "@/components/trip/ShareLinkView";
 import InviteView from "@/components/trip/InviteView";
 import DashboardView from "@/components/trip/DashboardView";
@@ -26,6 +26,7 @@ function TripPageInner() {
   const [trip, setTrip] = useState<Trip | null>(null);
   const [members, setMembers] = useState<TripMember[]>([]);
   const [dateSubmissions, setDateSubmissions] = useState<DateSubmission[]>([]);
+  const [votes, setVotes] = useState<DestinationVote[]>([]);
   const [isOrganizer, setIsOrganizer] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
 
@@ -59,13 +60,14 @@ function TripPageInner() {
 
       setMembers((membersData || []) as TripMember[]);
 
-      // Load date submissions
-      const { data: datesData } = await supabase
-        .from("date_submissions")
-        .select("*")
-        .eq("trip_id", tripData.id);
+      // Load date submissions and votes
+      const [datesRes, votesRes] = await Promise.all([
+        supabase.from("date_submissions").select("*").eq("trip_id", tripData.id),
+        supabase.from("destination_votes").select("*").eq("trip_id", tripData.id),
+      ]);
 
-      setDateSubmissions((datesData || []) as DateSubmission[]);
+      setDateSubmissions((datesRes.data || []) as DateSubmission[]);
+      setVotes((votesRes.data || []) as DestinationVote[]);
 
       // Check if current user is organizer
       const {
@@ -181,6 +183,14 @@ function TripPageInner() {
     );
   }
 
+  // Detect vote tie
+  const voteTally: Record<string, number> = {};
+  for (const v of votes) {
+    voteTally[v.destination_id] = (voteTally[v.destination_id] || 0) + 1;
+  }
+  const sortedTally = Object.values(voteTally).sort((a, b) => b - a);
+  const isTie = votes.length > 0 && sortedTally.length >= 2 && sortedTally[0] === sortedTally[1];
+
   if (isOrganizer || member) {
     return (
       <DashboardView
@@ -189,6 +199,7 @@ function TripPageInner() {
         dateSubmissions={dateSubmissions}
         currentMember={member}
         isOrganizer={isOrganizer}
+        isTie={isTie}
       />
     );
   }
