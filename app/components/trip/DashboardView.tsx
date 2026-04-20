@@ -43,10 +43,18 @@ export default function DashboardView({
   const groupSizeMismatch = members.length !== trip.group_size;
   const fewerMembers = members.length < trip.group_size;
 
+  const conflictedMembers = members.filter((m) => m.status === "window_conflict");
+  const showConflictBanner =
+    isOrganizer &&
+    trip.stage === "dates_open" &&
+    conflictedMembers.length > 0;
+
   const showShareCard =
     trip.stage === "dates_open" && members.length < trip.group_size;
 
   const [copied, setCopied] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [showWidenModal, setShowWidenModal] = useState(false);
   const tripUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/trip/${trip.slug}`
@@ -125,6 +133,30 @@ export default function DashboardView({
       {/* Body */}
       <div className="flex-1 px-4 py-3">
         <div className="max-w-lg mx-auto space-y-3">
+          {showConflictBanner && (
+            <Card
+              className="p-4 bg-yt-gold-light border-yt-gold/20"
+              aria-live="polite"
+            >
+              <div className="text-sm font-medium text-yt-gold-dark">
+                {conflictedMembers.length === 1
+                  ? `${conflictedMembers[0].display_name} can't make these dates`
+                  : `${conflictedMembers.length} yaars can't make these dates`}
+              </div>
+              {conflictedMembers.length > 1 && (
+                <div className="text-xs text-yt-gold-dark/80 mt-1">
+                  Yaars: {conflictedMembers.map((m) => m.display_name).join(", ")}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowWidenModal(true)}
+                className="mt-3 px-3 py-1.5 rounded-btn bg-yt-gold-dark text-white text-xs font-medium active:scale-[0.97] transition-transform"
+              >
+                Widen trip dates
+              </button>
+            </Card>
+          )}
           {isOrganizer && !currentMember && (
             <Card className="p-4 bg-yt-gold-light border-yt-gold/20">
               <div className="text-sm font-medium text-yt-gold-dark">
