@@ -19,10 +19,41 @@ export default function DatesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [conflictBusy, setConflictBusy] = useState(false);
+  const [conflictError, setConflictError] = useState<string | null>(null);
 
   const { member, memberToken, loading: memberLoading } = useMemberIdentity(
     trip?.id || ""
   );
+
+  const hasConflict = member?.status === "window_conflict";
+
+  async function handleToggleConflict() {
+    if (!trip || !memberToken) return;
+    setConflictBusy(true);
+    setConflictError(null);
+
+    const res = await fetch("/api/members/flag-conflict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        trip_id: trip.id,
+        member_token: memberToken,
+        conflict: !hasConflict,
+      }),
+    });
+
+    setConflictBusy(false);
+
+    if (!res.ok) {
+      const data = await res.json();
+      setConflictError(data.error || "Something went wrong. Try again.");
+      return;
+    }
+
+    router.refresh();
+    window.location.reload();
+  }
 
   // Load trip
   useEffect(() => {
@@ -149,6 +180,34 @@ export default function DatesPage() {
             initialSelected={existingDates}
             onSelectionChange={setSelectedDates}
           />
+
+          <div className="mt-4 text-center">
+            {hasConflict ? (
+              <>
+                <div className="text-xs text-yt-gold-dark bg-yt-gold-light border border-yt-gold/20 rounded-card px-3 py-2 inline-block">
+                  You&apos;ve told the organizer these dates don&apos;t work.
+                </div>
+                <button
+                  type="button"
+                  onClick={handleToggleConflict}
+                  disabled={conflictBusy}
+                  className="block mx-auto mt-2 text-xs text-yt-purple underline"
+                >
+                  {conflictBusy ? "Updating..." : "I can make it after all"}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={handleToggleConflict}
+                disabled={conflictBusy}
+                className="text-xs text-yt-text-muted underline"
+              >
+                {conflictBusy ? "Sending..." : "None of these dates work for me?"}
+              </button>
+            )}
+            {conflictError && <div className="text-xs text-red-600 mt-2">{conflictError}</div>}
+          </div>
         </div>
       </div>
 
