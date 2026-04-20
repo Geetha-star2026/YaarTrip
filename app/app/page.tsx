@@ -1,6 +1,11 @@
 import Link from "next/link";
+import { createClient as createAuthClient } from "@/lib/supabase/server";
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const authClient = await createAuthClient();
+  const { data: { user } } = await authClient.auth.getUser();
+  const ctaHref = user ? "/trips" : "/login?redirect=/trips";
+  const ctaLabel = user ? "Go to my trips" : "Plan a trip";
   return (
     <div className="min-h-screen bg-yt-bg flex flex-col">
       {/* Header */}
@@ -77,14 +82,16 @@ export default function LandingPage() {
 
           {/* CTA */}
           <Link
-            href="/create"
+            href={ctaHref}
             className="inline-flex items-center justify-center w-full sm:w-auto px-8 py-3.5 rounded-btn bg-yt-purple text-white font-medium text-base active:scale-[0.97] transition-transform hover:bg-yt-purple-dark"
           >
-            Plan a trip
+            {ctaLabel}
           </Link>
 
           <p className="text-xs text-yt-text-muted">
-            Free for your first trips. No credit card required.
+            {user
+              ? `Logged in as ${user.email}.`
+              : "You sign in with email. Your yaars won't need to."}
           </p>
         </div>
       </main>
