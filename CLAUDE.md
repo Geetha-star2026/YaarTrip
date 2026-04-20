@@ -1,4 +1,32 @@
-# CLAUDE.md — YaarTrip
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Current Work (as of 2026-04-20)
+
+**Branch:** `feat/ux-flow-v02` — all 12 tasks of `YaarTrip_UX_Flow_Plan.md` complete. Awaiting end-to-end browser verification, then merge to `main`.
+
+**Progress:**
+- ✅ Task 1: Migrations `002_window_conflict_status.sql` + `003_widen_window_rpc.sql` applied to Supabase
+- ✅ Task 2: `DateCalendar` extended with `mode="range"` + `minDate` props
+- ✅ Task 3: `/trips` organizer home page (server component)
+- ✅ Task 4: Auth callback redirects to `/trips`; landing page auth-aware CTA
+- ✅ Task 5: Create page uses `DateCalendar` range picker
+- ✅ Task 6: "← My trips" link added to DashboardView + ShareLinkView
+- ✅ Task 7: Dashboard prominent share card while `dates_open && members < group_size`
+- ✅ Task 8: Restore-organizer flow (`/api/trips/restore-organizer` + explicit routing)
+- ✅ Task 9: Member flag-conflict (`/api/members/flag-conflict` + dates page toggle)
+- ✅ Task 10: Dashboard conflict banner with "Widen trip dates" button
+- ✅ Task 11: `WidenDatesModal.tsx` (range picker, widen-only guardrail, ESC + click-outside close)
+- ✅ Task 12: `/api/trips/edit-dates` accepts `widen: true` and calls `widen_trip_window` RPC
+
+**Schema additions in this branch:**
+- `trip_members.status` enum now includes `window_conflict` (CHECK constraint + `MemberStatus` TS type)
+- `widen_trip_window(p_trip_id, p_new_start, p_new_end)` RPC — SECURITY DEFINER, widen-only, stage must be `dates_open`, atomically resets `window_conflict` members to `joined`
+
+**Plan drift notes:**
+- Local `Button` uses `@base-ui/react/button` (base-nova) — does NOT support `asChild`. Use plain styled `<a>` for link-buttons instead of `<Button asChild>`.
+- Supabase SQL editor chokes on bare `$$` in `CREATE FUNCTION` — use tagged `$fn$...$fn$` delimiter.
 
 ## What Is This
 
@@ -11,8 +39,9 @@ YaarTrip is a WhatsApp-adjacent coordination layer for Indian friend groups. It 
 - **Framework:** Next.js 14 (App Router, TypeScript)
 - **Database:** Supabase (Postgres + Realtime + Auth)
 - **Styling:** Tailwind CSS v3 + shadcn/ui (base-nova style)
-- **Deployment target:** Vercel
-- **Project location:** `~/Documents/YaarTrip/app`
+- **Deployment target:** Vercel (live at `yaar-trip.vercel.app`)
+- **Repo root:** `~/Documents/YaarTrip` (contains `.git`, PRDs, HTML prototypes)
+- **Next.js app:** `~/Documents/YaarTrip/app` — `cd app` before any `npm` command
 
 ## Architecture
 
@@ -174,9 +203,12 @@ No dark mode (cut from MVP).
 
 ## Dev Commands
 
+Run from `~/Documents/YaarTrip/app`:
+
 ```bash
 npm run dev          # Kills port 3000, clears .next, starts fresh dev server
 npm run build        # Production build (catches lint + type errors)
+npm start            # Serve the production build locally
 npm run lint         # ESLint only
 ```
 
@@ -190,4 +222,4 @@ Interactive 8-screen prototype: `/Users/geethasalem/Documents/YaarTrip/yaartrip_
 
 ## Deployment
 
-Target: Vercel. Env vars needed: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_APP_URL`.
+Live at `yaar-trip.vercel.app`. Env vars needed: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_APP_URL`.
