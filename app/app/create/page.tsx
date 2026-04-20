@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import DateCalendar from "@/components/dates/DateCalendar";
 
 export default function CreateTripPage() {
   const router = useRouter();
@@ -22,8 +24,13 @@ export default function CreateTripPage() {
     setLoading(true);
     setError(null);
 
-    if (dateStart >= dateEnd) {
-      setError("End date must be after start date");
+    if (!dateStart || !dateEnd) {
+      setError("Pick a start and end date for the window");
+      setLoading(false);
+      return;
+    }
+    if (dateStart > dateEnd) {
+      setError("End date must be on or after start date");
       setLoading(false);
       return;
     }
@@ -59,11 +66,24 @@ export default function CreateTripPage() {
     router.push(`/trip/${data.trip.slug}?created=1`);
   }
 
+  const today = new Date();
+  const todayStr = today.toISOString().split("T")[0];
+
+  const defaultEnd = new Date(today);
+  defaultEnd.setMonth(defaultEnd.getMonth() + 6);
+  const defaultEndStr = defaultEnd.toISOString().split("T")[0];
+
+  const calendarStart = dateStart && dateStart < todayStr ? dateStart : todayStr;
+  const calendarEnd = dateEnd && dateEnd > defaultEndStr ? dateEnd : defaultEndStr;
+
   return (
     <div className="min-h-screen bg-yt-bg flex flex-col">
       {/* Header */}
       <div className="w-full max-w-lg mx-auto px-4 pt-8 pb-2">
-        <div className="text-lg font-medium text-yt-text">Start a trip</div>
+        <Link href="/trips" className="text-xs text-yt-text-muted hover:text-yt-purple">
+          ← My trips
+        </Link>
+        <div className="text-lg font-medium text-yt-text mt-2">Start a trip</div>
         <div className="text-sm text-yt-text-muted mt-0.5">
           Share a link. Yaars pick dates. You go.
         </div>
@@ -89,25 +109,36 @@ export default function CreateTripPage() {
 
             {/* Date Window */}
             <div>
-              <Label className="text-xs text-yt-text-muted mb-1.5">
-                Date window (estimate)
+              <Label className="text-xs text-yt-text-muted mb-2">
+                Date window (earliest to latest possible)
               </Label>
-              <div className="grid grid-cols-2 gap-3">
-                <Input
-                  type="date"
-                  value={dateStart}
-                  onChange={(e) => setDateStart(e.target.value)}
-                  required
-                  className="border-yt-border focus:border-yt-purple"
-                />
-                <Input
-                  type="date"
-                  value={dateEnd}
-                  onChange={(e) => setDateEnd(e.target.value)}
-                  required
-                  className="border-yt-border focus:border-yt-purple"
-                />
-              </div>
+              <DateCalendar
+                mode="range"
+                windowStart={calendarStart}
+                windowEnd={calendarEnd}
+                minDate={todayStr}
+                initialSelected={
+                  dateStart && dateEnd
+                    ? [dateStart, dateEnd]
+                    : dateStart
+                      ? [dateStart]
+                      : []
+                }
+                onSelectionChange={(dates) => {
+                  if (dates.length === 0) {
+                    setDateStart("");
+                    setDateEnd("");
+                    return;
+                  }
+                  if (dates.length === 1) {
+                    setDateStart(dates[0]);
+                    setDateEnd("");
+                    return;
+                  }
+                  setDateStart(dates[0]);
+                  setDateEnd(dates[dates.length - 1]);
+                }}
+              />
             </div>
 
             {/* Group Size */}
