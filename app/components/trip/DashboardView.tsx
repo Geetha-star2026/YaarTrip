@@ -71,24 +71,34 @@ export default function DashboardView({
     <div className="min-h-screen flex flex-col bg-yt-bg">
       {/* Header */}
       <div className="bg-white border-b border-yt-border px-4 py-3">
-        <div className="max-w-lg mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-base font-medium text-yt-text">{trip.name}</h1>
-            <div className="text-xs text-yt-text-muted mt-0.5">
-              {isOrganizer ? "Live · organizer view" : "Live · member view"}
-            </div>
-          </div>
-          {currentMember && (
-            <div
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-medium text-white relative"
-              style={{ backgroundColor: currentMember.avatar_color }}
+        <div className="max-w-lg mx-auto">
+          {isOrganizer && (
+            <Link
+              href="/trips"
+              className="text-xs text-yt-text-muted hover:text-yt-purple inline-block mb-1"
             >
-              {isOrganizer && (
-                <div className="absolute -inset-[3px] rounded-full border-[3px] border-yt-purple" />
-              )}
-              {getInitials(currentMember.display_name)}
-            </div>
+              ← My trips
+            </Link>
           )}
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-base font-medium text-yt-text">{trip.name}</h1>
+              <div className="text-xs text-yt-text-muted mt-0.5">
+                {isOrganizer ? "Live · organizer view" : "Live · member view"}
+              </div>
+            </div>
+            {currentMember && (
+              <div
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-medium text-white relative"
+                style={{ backgroundColor: currentMember.avatar_color }}
+              >
+                {isOrganizer && (
+                  <div className="absolute -inset-[3px] rounded-full border-[3px] border-yt-purple" />
+                )}
+                {getInitials(currentMember.display_name)}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
