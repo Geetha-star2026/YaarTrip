@@ -9,7 +9,7 @@ CREATE OR REPLACE FUNCTION widen_trip_window(
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
-AS $$
+AS $fn$
 DECLARE
   v_old_start DATE;
   v_old_end DATE;
@@ -56,4 +56,4 @@ BEGIN
     WHERE tm.trip_id = p_trip_id
       AND tm.status = 'window_conflict';
 END;
-$$;
+$fn$;
