@@ -125,6 +125,18 @@ export default function DashboardView({
       {/* Body */}
       <div className="flex-1 px-4 py-3">
         <div className="max-w-lg mx-auto space-y-3">
+          {isOrganizer && !currentMember && (
+            <Card className="p-4 bg-yt-gold-light border-yt-gold/20">
+              <div className="text-sm font-medium text-yt-gold-dark">
+                Looks like this is a new device
+              </div>
+              <div className="text-xs text-yt-text mt-1 mb-3">
+                You own this trip but your member profile isn&apos;t set up
+                here yet. Restore it to submit dates and vote.
+              </div>
+              <RestoreOrganizerButton tripId={trip.id} />
+            </Card>
+          )}
           {isOrganizer && showShareCard && (
             <Card className="border-2 border-yt-purple p-0 overflow-hidden">
               <div className="bg-yt-purple-light px-4 py-2 flex justify-between items-center">
@@ -363,5 +375,59 @@ function LockIcon() {
       <rect x="2" y="4.5" width="6" height="5" rx="1" />
       <path d="M3 4.5V3a2 2 0 014 0v1.5" />
     </svg>
+  );
+}
+
+function RestoreOrganizerButton({ tripId }: { tripId: string }) {
+  const [restoring, setRestoring] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function handle() {
+    setRestoring(true);
+    setErr(null);
+
+    let token = localStorage.getItem("yt_member_token");
+    if (!token) {
+      token = crypto.randomUUID();
+      localStorage.setItem("yt_member_token", token);
+    }
+
+    const name = window.prompt("What should your yaars call you?");
+    if (!name || !name.trim()) {
+      setRestoring(false);
+      return;
+    }
+
+    const res = await fetch("/api/trips/restore-organizer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        trip_id: tripId,
+        member_token: token,
+        display_name: name.trim(),
+      }),
+    });
+
+    if (!res.ok) {
+      const data = await res.json();
+      setErr(data.error || "Couldn't restore. Try again.");
+      setRestoring(false);
+      return;
+    }
+
+    window.location.reload();
+  }
+
+  return (
+    <>
+      <button
+        onClick={handle}
+        disabled={restoring}
+        className="px-3 py-1.5 rounded-btn bg-yt-purple text-white text-xs font-medium active:scale-[0.97] transition-transform"
+      >
+        {restoring ? "Restoring..." : "Restore as organizer"}
+      </button>
+      {err && <div className="text-xs text-red-600 mt-2">{err}</div>}
+    </>
   );
 }

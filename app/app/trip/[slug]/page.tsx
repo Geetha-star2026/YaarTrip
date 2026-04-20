@@ -164,11 +164,11 @@ function TripPageInner() {
     );
   }
 
-  // Routing logic (checked in priority order per plan):
-  // 1. Organizer + just created -> S1 (Share Link)
-  // 2. Organizer returning -> S4 (Dashboard with organizer controls)
-  // 3. Returning member -> S4 (Dashboard with member status)
-  // 4. New member -> S2 (Invite view)
+  // Routing logic — priority order:
+  // 1. Organizer + just created → ShareLinkView
+  // 2. Organizer (always, regardless of member row) → DashboardView
+  // 3. Returning member → DashboardView
+  // 4. New member (not authed, no token) → InviteView
 
   if (isOrganizer && isJustCreated) {
     return (
@@ -176,14 +176,12 @@ function TripPageInner() {
         trip={trip}
         onViewDashboard={() => {
           window.history.replaceState(null, "", `/trip/${slug}`);
-          // Force re-render by removing ?created=1
           window.location.href = `/trip/${slug}`;
         }}
       />
     );
   }
 
-  // Detect vote tie
   const voteTally: Record<string, number> = {};
   for (const v of votes) {
     voteTally[v.destination_id] = (voteTally[v.destination_id] || 0) + 1;
@@ -191,20 +189,32 @@ function TripPageInner() {
   const sortedTally = Object.values(voteTally).sort((a, b) => b - a);
   const isTie = votes.length > 0 && sortedTally.length >= 2 && sortedTally[0] === sortedTally[1];
 
-  if (isOrganizer || member) {
+  if (isOrganizer) {
     return (
       <DashboardView
         trip={trip}
         members={members}
         dateSubmissions={dateSubmissions}
         currentMember={member}
-        isOrganizer={isOrganizer}
+        isOrganizer
         isTie={isTie}
       />
     );
   }
 
-  // New member — show invite view
+  if (member) {
+    return (
+      <DashboardView
+        trip={trip}
+        members={members}
+        dateSubmissions={dateSubmissions}
+        currentMember={member}
+        isOrganizer={false}
+        isTie={isTie}
+      />
+    );
+  }
+
   return (
     <InviteView
       trip={trip}
