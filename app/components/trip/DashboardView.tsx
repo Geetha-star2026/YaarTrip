@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import type { Trip, TripMember, DateSubmission } from "@/types/database";
@@ -41,6 +42,25 @@ export default function DashboardView({
   // Group size validation
   const groupSizeMismatch = members.length !== trip.group_size;
   const fewerMembers = members.length < trip.group_size;
+
+  const showShareCard =
+    trip.stage === "dates_open" && members.length < trip.group_size;
+
+  const [copied, setCopied] = useState(false);
+  const tripUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/trip/${trip.slug}`
+      : `/trip/${trip.slug}`;
+
+  function handleCopy() {
+    if (!navigator.clipboard) {
+      window.prompt("Copy the trip link:", tripUrl);
+      return;
+    }
+    navigator.clipboard.writeText(tripUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
+  }
 
   const memberSubmittedDates =
     currentMember?.status === "dates_submitted" ||
@@ -105,6 +125,39 @@ export default function DashboardView({
       {/* Body */}
       <div className="flex-1 px-4 py-3">
         <div className="max-w-lg mx-auto space-y-3">
+          {isOrganizer && showShareCard && (
+            <Card className="border-2 border-yt-purple p-0 overflow-hidden">
+              <div className="bg-yt-purple-light px-4 py-2 flex justify-between items-center">
+                <div className="text-[10px] font-medium text-yt-purple-dark">
+                  Your trip link — still inviting yaars
+                </div>
+                <div className="text-[9px] text-yt-text-muted">
+                  {members.length} of {trip.group_size} joined
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="w-full px-4 py-3 flex items-center gap-3 text-left"
+              >
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium text-yt-purple truncate">
+                    {tripUrl.replace(/^https?:\/\//, "")}
+                  </div>
+                  <div className="text-[10px] text-yt-text-muted mt-0.5">
+                    Tap to copy · reshare until group is full
+                  </div>
+                </div>
+                <div
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium text-white transition-colors ${
+                    copied ? "bg-yt-success" : "bg-yt-purple"
+                  }`}
+                >
+                  {copied ? "Copied" : "Copy"}
+                </div>
+              </button>
+            </Card>
+          )}
           {/* Group Progress */}
           <Card className="p-4 bg-white border-yt-border">
             <div className="flex justify-between items-center mb-3">
