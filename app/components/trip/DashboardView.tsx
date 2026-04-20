@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import type { Trip, TripMember, DateSubmission } from "@/types/database";
 import GroupProgressDots from "./GroupProgressDots";
 import ActivityBoard from "./ActivityBoard";
+import WidenDatesModal from "./WidenDatesModal";
 import DateOverlapSurface from "@/components/dates/DateOverlapSurface";
 import { getWhatsAppShareUrl } from "@/lib/utils/share";
 import { getInitials } from "@/lib/utils/colors";
@@ -53,7 +54,6 @@ export default function DashboardView({
     trip.stage === "dates_open" && members.length < trip.group_size;
 
   const [copied, setCopied] = useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [showWidenModal, setShowWidenModal] = useState(false);
   const tripUrl =
     typeof window !== "undefined"
@@ -390,6 +390,16 @@ export default function DashboardView({
           </a>
         </div>
       </div>
+      {showWidenModal && (
+        <WidenDatesModal
+          trip={trip}
+          onClose={() => setShowWidenModal(false)}
+          onSaved={() => {
+            setShowWidenModal(false);
+            window.location.reload();
+          }}
+        />
+      )}
     </div>
   );
 }
