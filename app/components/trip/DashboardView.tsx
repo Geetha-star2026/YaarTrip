@@ -3,10 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
-import type { Trip, TripMember, DateSubmission } from "@/types/database";
+import type {
+  Trip,
+  TripMember,
+  DateSubmission,
+  DestinationOption,
+} from "@/types/database";
 import GroupProgressDots from "./GroupProgressDots";
 import ActivityBoard from "./ActivityBoard";
 import WidenDatesModal from "./WidenDatesModal";
+import BallotBuildingPanel from "./BallotBuildingPanel";
 import DateOverlapSurface from "@/components/dates/DateOverlapSurface";
 import { getWhatsAppShareUrl } from "@/lib/utils/share";
 import { getInitials } from "@/lib/utils/colors";
@@ -15,19 +21,25 @@ interface Props {
   trip: Trip;
   members: TripMember[];
   dateSubmissions: DateSubmission[];
+  destinations: DestinationOption[];
   currentMember: TripMember | null;
   isOrganizer: boolean;
   isTie?: boolean;
+  onRefresh: () => void;
 }
 
 export default function DashboardView({
   trip,
   members,
   dateSubmissions,
+  destinations,
   currentMember,
   isOrganizer,
   isTie = false,
+  onRefresh,
 }: Props) {
+  const inBallotBuilding =
+    trip.stage === "voting_open" && trip.voting_started_at === null;
   const respondedCount = members.filter(
     (m) => m.status === "dates_submitted" || m.status === "voted"
   ).length;
@@ -260,8 +272,20 @@ export default function DashboardView({
             />
           </Card>
 
+          {/* Ballot-building sub-phase: members add one destination each */}
+          {inBallotBuilding && (
+            <BallotBuildingPanel
+              trip={trip}
+              members={members}
+              destinations={destinations}
+              currentMember={currentMember}
+              isOrganizer={isOrganizer}
+              onRefresh={onRefresh}
+            />
+          )}
+
           {/* Tie warning — shown where Activity Board hint area is */}
-          {isTie && trip.stage === "voting_open" && (
+          {isTie && trip.stage === "voting_open" && !inBallotBuilding && (
             <Card className="p-4 bg-yt-gold-light border-yt-gold/20">
               <div className="text-sm font-medium text-yt-gold-dark">
                 Let&apos;s discuss destination
@@ -294,7 +318,7 @@ export default function DashboardView({
           </Card>
 
           {/* Stage-dependent hints */}
-          {trip.stage === "voting_open" && !memberVoted && !isOrganizer && (
+          {trip.stage === "voting_open" && !memberVoted && !isOrganizer && !inBallotBuilding && (
             <Card className="p-4 bg-yt-success-light border-yt-success/20">
               <div className="text-xs font-medium text-yt-text-green">
                 Dates locked — vote on destination now!
@@ -333,7 +357,7 @@ export default function DashboardView({
             </Link>
           )}
 
-          {trip.stage === "voting_open" && isOrganizer && (
+          {trip.stage === "voting_open" && isOrganizer && !inBallotBuilding && (
             <Link
               href={`/trip/${trip.slug}/vote`}
               className="flex-1 inline-flex items-center justify-center py-3 rounded-btn bg-yt-purple text-white font-medium text-sm active:scale-[0.97] transition-transform"
@@ -342,7 +366,7 @@ export default function DashboardView({
             </Link>
           )}
 
-          {trip.stage === "voting_open" && !isOrganizer && !memberVoted && (
+          {trip.stage === "voting_open" && !isOrganizer && !memberVoted && !inBallotBuilding && (
             <Link
               href={`/trip/${trip.slug}/vote`}
               className="flex-1 inline-flex items-center justify-center py-3 rounded-btn bg-yt-purple text-white font-medium text-sm active:scale-[0.97] transition-transform"
@@ -351,7 +375,7 @@ export default function DashboardView({
             </Link>
           )}
 
-          {trip.stage === "voting_open" && !isOrganizer && memberVoted && (
+          {trip.stage === "voting_open" && !isOrganizer && memberVoted && !inBallotBuilding && (
             <Link
               href={`/trip/${trip.slug}/vote`}
               className="flex-1 inline-flex items-center justify-center py-3 rounded-btn bg-yt-purple-light text-yt-purple font-medium text-sm active:scale-[0.97] transition-transform border border-yt-purple/20"

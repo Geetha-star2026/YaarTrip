@@ -1,10 +1,16 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useMemberIdentity } from "@/lib/hooks/useMemberIdentity";
-import type { Trip, TripMember, DateSubmission, DestinationVote } from "@/types/database";
+import type {
+  Trip,
+  TripMember,
+  DateSubmission,
+  DestinationOption,
+  DestinationVote,
+} from "@/types/database";
 import ShareLinkView from "@/components/trip/ShareLinkView";
 import InviteView from "@/components/trip/InviteView";
 import DashboardView from "@/components/trip/DashboardView";
@@ -26,11 +32,12 @@ function TripPageInner() {
   const [trip, setTrip] = useState<Trip | null>(null);
   const [members, setMembers] = useState<TripMember[]>([]);
   const [dateSubmissions, setDateSubmissions] = useState<DateSubmission[]>([]);
+  const [destinations, setDestinations] = useState<DestinationOption[]>([]);
   const [votes, setVotes] = useState<DestinationVote[]>([]);
   const [isOrganizer, setIsOrganizer] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
 
-  const { member, loading: memberLoading, joinTrip } =
+  const { member, loading: memberLoading, joinTrip, refreshMember } =
     useMemberIdentity(trip?.id || "");
 
   // Load trip data
@@ -60,13 +67,19 @@ function TripPageInner() {
 
       setMembers((membersData || []) as TripMember[]);
 
-      // Load date submissions and votes
-      const [datesRes, votesRes] = await Promise.all([
+      // Load date submissions, destinations, and votes
+      const [datesRes, destsRes, votesRes] = await Promise.all([
         supabase.from("date_submissions").select("*").eq("trip_id", tripData.id),
+        supabase
+          .from("destination_options")
+          .select("*")
+          .eq("trip_id", tripData.id)
+          .order("display_order"),
         supabase.from("destination_votes").select("*").eq("trip_id", tripData.id),
       ]);
 
       setDateSubmissions((datesRes.data || []) as DateSubmission[]);
+      setDestinations((destsRes.data || []) as DestinationOption[]);
       setVotes((votesRes.data || []) as DestinationVote[]);
 
       // Check if current user is organizer
@@ -132,6 +145,25 @@ function TripPageInner() {
       .on(
         "postgres_changes",
         {
+          event: "*",
+          schema: "public",
+          table: "destination_options",
+          filter: `trip_id=eq.${tripId}`,
+        },
+        () => {
+          supabase
+            .from("destination_options")
+            .select("*")
+            .eq("trip_id", tripId)
+            .order("display_order")
+            .then(({ data }) => {
+              if (data) setDestinations(data as DestinationOption[]);
+            });
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
           event: "UPDATE",
           schema: "public",
           table: "trips",
@@ -147,6 +179,28 @@ function TripPageInner() {
       supabase.removeChannel(channel);
     };
   }, [tripId]);
+
+  const reload = useCallback(async () => {
+    if (!trip?.id) return;
+    const supabase = createClient();
+    const [tripRes, membersRes, destsRes] = await Promise.all([
+      supabase.from("trips").select("*").eq("id", trip.id).single(),
+      supabase
+        .from("trip_members")
+        .select("*")
+        .eq("trip_id", trip.id)
+        .order("joined_at", { ascending: true }),
+      supabase
+        .from("destination_options")
+        .select("*")
+        .eq("trip_id", trip.id)
+        .order("display_order"),
+    ]);
+    if (tripRes.data) setTrip(tripRes.data as Trip);
+    if (membersRes.data) setMembers(membersRes.data as TripMember[]);
+    if (destsRes.data) setDestinations(destsRes.data as DestinationOption[]);
+    refreshMember();
+  }, [trip?.id, refreshMember]);
 
   if (pageLoading || memberLoading) {
     return (
@@ -195,9 +249,11 @@ function TripPageInner() {
         trip={trip}
         members={members}
         dateSubmissions={dateSubmissions}
+        destinations={destinations}
         currentMember={member}
         isOrganizer
         isTie={isTie}
+        onRefresh={reload}
       />
     );
   }
@@ -208,9 +264,11 @@ function TripPageInner() {
         trip={trip}
         members={members}
         dateSubmissions={dateSubmissions}
+        destinations={destinations}
         currentMember={member}
         isOrganizer={false}
         isTie={isTie}
+        onRefresh={reload}
       />
     );
   }
