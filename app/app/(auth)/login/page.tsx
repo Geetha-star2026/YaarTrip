@@ -20,13 +20,16 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
 
+  const redirectPath = searchParams.get("redirect") || "";
+  const isFromTrip = redirectPath.startsWith("/trip/");
+
   // L-13: Redirect if already authenticated
   useEffect(() => {
     const supabase = createClient();
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) router.replace("/create");
+      if (user) router.replace(redirectPath || "/trips");
     });
-  }, [router]);
+  }, [router, redirectPath]);
 
   // L-12: Show error from callback redirect
   useEffect(() => {
@@ -52,7 +55,11 @@ function LoginForm() {
 
     try {
       const supabase = createClient();
-      const redirectTo = `${window.location.origin}/callback`;
+      const callbackUrl = new URL("/callback", window.location.origin);
+      if (redirectPath) {
+        callbackUrl.searchParams.set("redirect", redirectPath);
+      }
+      const redirectTo = callbackUrl.toString();
 
       const { error } = await supabase.auth.signInWithOtp({
         email: trimmedEmail,
@@ -106,7 +113,9 @@ function LoginForm() {
             </span>
           </Link>
           <p className="text-sm text-yt-text-muted mt-1">
-            Log in to create and manage your trips
+            {isFromTrip
+              ? "Log in to access your trip"
+              : "Log in to create and manage your trips"}
           </p>
         </div>
 
@@ -154,7 +163,7 @@ function LoginForm() {
                 htmlFor="email"
                 className="text-sm text-yt-text-muted mb-1.5"
               >
-                Email
+                Email <span className="text-red-500">*</span>
               </Label>
               <Input
                 id="email"

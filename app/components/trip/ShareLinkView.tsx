@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { Trip } from "@/types/database";
@@ -41,6 +42,12 @@ export default function ShareLinkView({
       {/* Purple Header */}
       <div className="bg-yt-purple px-4 pt-12 pb-6">
         <div className="max-w-lg mx-auto">
+          <Link
+            href="/trips"
+            className="text-[11px] text-white/70 hover:text-white inline-block mb-2"
+          >
+            ← My trips
+          </Link>
           <div className="text-[10px] font-medium tracking-wider text-white/50 uppercase">
             Trip created
           </div>

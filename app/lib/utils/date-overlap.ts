@@ -39,6 +39,17 @@ function buildDayMap(
   return dayMap;
 }
 
+function suppressSubsetWindows(sorted: OverlapWindow[]): OverlapWindow[] {
+  const kept: OverlapWindow[] = [];
+  for (const w of sorted) {
+    const isSubset = kept.some(
+      (k) => k.headcount >= w.headcount && k.start <= w.start && k.end >= w.end
+    );
+    if (!isSubset) kept.push(w);
+  }
+  return kept;
+}
+
 export function computeOverlaps(
   submissions: DateSubmission[],
   minDays: number = 2
@@ -95,8 +106,8 @@ export function computeOverlaps(
     return b.days - a.days;
   });
 
-  // Return top 5 distinct windows
-  return sorted.slice(0, 5);
+  // Remove subset windows, return top 5 distinct windows
+  return suppressSubsetWindows(sorted).slice(0, 5);
 }
 
 export function formatDateRange(start: string, end: string): string {

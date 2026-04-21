@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import type { Trip, TripMember, DateSubmission } from "@/types/database";
 import GroupProgressDots from "./GroupProgressDots";
 import ActivityBoard from "./ActivityBoard";
+import WidenDatesModal from "./WidenDatesModal";
 import DateOverlapSurface from "@/components/dates/DateOverlapSurface";
 import { getWhatsAppShareUrl } from "@/lib/utils/share";
 import { getInitials } from "@/lib/utils/colors";
@@ -42,6 +44,32 @@ export default function DashboardView({
   const groupSizeMismatch = members.length !== trip.group_size;
   const fewerMembers = members.length < trip.group_size;
 
+  const conflictedMembers = members.filter((m) => m.status === "window_conflict");
+  const showConflictBanner =
+    isOrganizer &&
+    trip.stage === "dates_open" &&
+    conflictedMembers.length > 0;
+
+  const showShareCard =
+    trip.stage === "dates_open" && members.length < trip.group_size;
+
+  const [copied, setCopied] = useState(false);
+  const [showWidenModal, setShowWidenModal] = useState(false);
+  const tripUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/trip/${trip.slug}`
+      : `/trip/${trip.slug}`;
+
+  function handleCopy() {
+    if (!navigator.clipboard) {
+      window.prompt("Copy the trip link:", tripUrl);
+      return;
+    }
+    navigator.clipboard.writeText(tripUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
+  }
+
   const memberSubmittedDates =
     currentMember?.status === "dates_submitted" ||
     currentMember?.status === "voted";
@@ -71,30 +99,109 @@ export default function DashboardView({
     <div className="min-h-screen flex flex-col bg-yt-bg">
       {/* Header */}
       <div className="bg-white border-b border-yt-border px-4 py-3">
-        <div className="max-w-lg mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-base font-medium text-yt-text">{trip.name}</h1>
-            <div className="text-xs text-yt-text-muted mt-0.5">
-              {isOrganizer ? "Live · organizer view" : "Live · member view"}
-            </div>
-          </div>
-          {currentMember && (
-            <div
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-medium text-white relative"
-              style={{ backgroundColor: currentMember.avatar_color }}
+        <div className="max-w-lg mx-auto">
+          {isOrganizer && (
+            <Link
+              href="/trips"
+              className="text-xs text-yt-text-muted hover:text-yt-purple inline-block mb-1"
             >
-              {isOrganizer && (
-                <div className="absolute -inset-[3px] rounded-full border-[3px] border-yt-purple" />
-              )}
-              {getInitials(currentMember.display_name)}
-            </div>
+              ← My trips
+            </Link>
           )}
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-base font-medium text-yt-text">{trip.name}</h1>
+              <div className="text-xs text-yt-text-muted mt-0.5">
+                {isOrganizer ? "Live · organizer view" : "Live · member view"}
+              </div>
+            </div>
+            {currentMember && (
+              <div
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-medium text-white relative"
+                style={{ backgroundColor: currentMember.avatar_color }}
+              >
+                {isOrganizer && (
+                  <div className="absolute -inset-[3px] rounded-full border-[3px] border-yt-purple" />
+                )}
+                {getInitials(currentMember.display_name)}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Body */}
       <div className="flex-1 px-4 py-3">
         <div className="max-w-lg mx-auto space-y-3">
+          {showConflictBanner && (
+            <Card
+              className="p-4 bg-yt-gold-light border-yt-gold/20"
+              aria-live="polite"
+            >
+              <div className="text-sm font-medium text-yt-gold-dark">
+                {conflictedMembers.length === 1
+                  ? `${conflictedMembers[0].display_name} can't make these dates`
+                  : `${conflictedMembers.length} yaars can't make these dates`}
+              </div>
+              {conflictedMembers.length > 1 && (
+                <div className="text-xs text-yt-gold-dark/80 mt-1">
+                  Yaars: {conflictedMembers.map((m) => m.display_name).join(", ")}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowWidenModal(true)}
+                className="mt-3 px-3 py-1.5 rounded-btn bg-yt-gold-dark text-white text-xs font-medium active:scale-[0.97] transition-transform"
+              >
+                Widen trip dates
+              </button>
+            </Card>
+          )}
+          {isOrganizer && !currentMember && (
+            <Card className="p-4 bg-yt-gold-light border-yt-gold/20">
+              <div className="text-sm font-medium text-yt-gold-dark">
+                Looks like this is a new device
+              </div>
+              <div className="text-xs text-yt-text mt-1 mb-3">
+                You own this trip but your member profile isn&apos;t set up
+                here yet. Restore it to submit dates and vote.
+              </div>
+              <RestoreOrganizerButton tripId={trip.id} />
+            </Card>
+          )}
+          {isOrganizer && showShareCard && (
+            <Card className="border-2 border-yt-purple p-0 overflow-hidden">
+              <div className="bg-yt-purple-light px-4 py-2 flex justify-between items-center">
+                <div className="text-[10px] font-medium text-yt-purple-dark">
+                  Your trip link — still inviting yaars
+                </div>
+                <div className="text-[9px] text-yt-text-muted">
+                  {members.length} of {trip.group_size} joined
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="w-full px-4 py-3 flex items-center gap-3 text-left"
+              >
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium text-yt-purple truncate">
+                    {tripUrl.replace(/^https?:\/\//, "")}
+                  </div>
+                  <div className="text-[10px] text-yt-text-muted mt-0.5">
+                    Tap to copy · reshare until group is full
+                  </div>
+                </div>
+                <div
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium text-white transition-colors ${
+                    copied ? "bg-yt-success" : "bg-yt-purple"
+                  }`}
+                >
+                  {copied ? "Copied" : "Copy"}
+                </div>
+              </button>
+            </Card>
+          )}
           {/* Group Progress */}
           <Card className="p-4 bg-white border-yt-border">
             <div className="flex justify-between items-center mb-3">
@@ -283,6 +390,16 @@ export default function DashboardView({
           </a>
         </div>
       </div>
+      {showWidenModal && (
+        <WidenDatesModal
+          trip={trip}
+          onClose={() => setShowWidenModal(false)}
+          onSaved={() => {
+            setShowWidenModal(false);
+            window.location.reload();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -300,5 +417,59 @@ function LockIcon() {
       <rect x="2" y="4.5" width="6" height="5" rx="1" />
       <path d="M3 4.5V3a2 2 0 014 0v1.5" />
     </svg>
+  );
+}
+
+function RestoreOrganizerButton({ tripId }: { tripId: string }) {
+  const [restoring, setRestoring] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function handle() {
+    setRestoring(true);
+    setErr(null);
+
+    let token = localStorage.getItem("yt_member_token");
+    if (!token) {
+      token = crypto.randomUUID();
+      localStorage.setItem("yt_member_token", token);
+    }
+
+    const name = window.prompt("What should your yaars call you?");
+    if (!name || !name.trim()) {
+      setRestoring(false);
+      return;
+    }
+
+    const res = await fetch("/api/trips/restore-organizer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        trip_id: tripId,
+        member_token: token,
+        display_name: name.trim(),
+      }),
+    });
+
+    if (!res.ok) {
+      const data = await res.json();
+      setErr(data.error || "Couldn't restore. Try again.");
+      setRestoring(false);
+      return;
+    }
+
+    window.location.reload();
+  }
+
+  return (
+    <>
+      <button
+        onClick={handle}
+        disabled={restoring}
+        className="px-3 py-1.5 rounded-btn bg-yt-purple text-white text-xs font-medium active:scale-[0.97] transition-transform"
+      >
+        {restoring ? "Restoring..." : "Restore as organizer"}
+      </button>
+      {err && <div className="text-xs text-red-600 mt-2">{err}</div>}
+    </>
   );
 }

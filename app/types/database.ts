@@ -1,6 +1,6 @@
 export type TripStage = "dates_open" | "voting_open" | "confirmed";
 
-export type MemberStatus = "joined" | "dates_submitted" | "voted";
+export type MemberStatus = "joined" | "dates_submitted" | "voted" | "window_conflict";
 
 export interface Trip {
   id: string;

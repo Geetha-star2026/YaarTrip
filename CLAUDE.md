@@ -1,4 +1,36 @@
-# CLAUDE.md — YaarTrip
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Current Work (as of 2026-04-20)
+
+**Branch:** `feat/ux-flow-v02` — all 12 tasks of `YaarTrip_UX_Flow_Plan.md` complete + two E2E polish tweaks pending commit. Dev server running locally for manual verification, then merge to `main`.
+
+**E2E polish (uncommitted, on `DateCalendar.tsx`):**
+- Range-mode unselected dates no longer show `bg-yt-purple-light` tint — reads as neutral white instead of "pre-selected". The light-purple tint is reserved for (a) in-between range fill after both endpoints are picked, and (b) availability-mode tappable dates. Reason: Geetha reported all tappable dates in range mode looked selected on first load.
+- Replaced stacked all-months-at-once view with Month + Year `<select>` dropdowns and a single-month calendar grid. Applies to both modes (range on `/create` + widen-dates modal, and availability on member `/trip/<slug>/dates`).
+
+**Progress:**
+- ✅ Task 1: Migrations `002_window_conflict_status.sql` + `003_widen_window_rpc.sql` applied to Supabase
+- ✅ Task 2: `DateCalendar` extended with `mode="range"` + `minDate` props
+- ✅ Task 3: `/trips` organizer home page (server component)
+- ✅ Task 4: Auth callback redirects to `/trips`; landing page auth-aware CTA
+- ✅ Task 5: Create page uses `DateCalendar` range picker
+- ✅ Task 6: "← My trips" link added to DashboardView + ShareLinkView
+- ✅ Task 7: Dashboard prominent share card while `dates_open && members < group_size`
+- ✅ Task 8: Restore-organizer flow (`/api/trips/restore-organizer` + explicit routing)
+- ✅ Task 9: Member flag-conflict (`/api/members/flag-conflict` + dates page toggle)
+- ✅ Task 10: Dashboard conflict banner with "Widen trip dates" button
+- ✅ Task 11: `WidenDatesModal.tsx` (range picker, widen-only guardrail, ESC + click-outside close)
+- ✅ Task 12: `/api/trips/edit-dates` accepts `widen: true` and calls `widen_trip_window` RPC
+
+**Schema additions in this branch:**
+- `trip_members.status` enum now includes `window_conflict` (CHECK constraint + `MemberStatus` TS type)
+- `widen_trip_window(p_trip_id, p_new_start, p_new_end)` RPC — SECURITY DEFINER, widen-only, stage must be `dates_open`, atomically resets `window_conflict` members to `joined`
+
+**Plan drift notes:**
+- Local `Button` uses `@base-ui/react/button` (base-nova) — does NOT support `asChild`. Use plain styled `<a>` for link-buttons instead of `<Button asChild>`.
+- Supabase SQL editor chokes on bare `$$` in `CREATE FUNCTION` — use tagged `$fn$...$fn$` delimiter.
 
 ## What Is This
 
@@ -11,8 +43,9 @@ YaarTrip is a WhatsApp-adjacent coordination layer for Indian friend groups. It 
 - **Framework:** Next.js 14 (App Router, TypeScript)
 - **Database:** Supabase (Postgres + Realtime + Auth)
 - **Styling:** Tailwind CSS v3 + shadcn/ui (base-nova style)
-- **Deployment target:** Vercel
-- **Project location:** `~/Documents/YaarTrip/app`
+- **Deployment target:** Vercel (live at `yaar-trip.vercel.app`)
+- **Repo root:** `~/Documents/YaarTrip` (contains `.git`, PRDs, HTML prototypes)
+- **Next.js app:** `~/Documents/YaarTrip/app` — `cd app` before any `npm` command
 
 ## Architecture
 
@@ -60,9 +93,11 @@ app/
   api/
     trips/route.ts                      Create trip (accepts member_token for organizer row)
     trips/lock-dates/route.ts           Lock dates (validates all responded + group size + majority)
-    trips/edit-dates/route.ts           Revert to dates_open
+    trips/edit-dates/route.ts           Revert to dates_open OR widen window (accepts `widen: true` → widen_trip_window RPC)
+    trips/restore-organizer/route.ts    Re-link organizer row when localStorage token lost (auth-gated)
     trips/confirm-destination/route.ts  Confirm destination (winner computed SERVER-SIDE from votes)
     members/join/route.ts               Join trip
+    members/flag-conflict/route.ts      Member toggles window_conflict status (dates don't work for them)
     dates/submit/route.ts               Submit/re-submit dates
     destinations/add/route.ts           Add destination option (organizer only)
     votes/cast/route.ts                 Cast/change vote (upsert)
@@ -76,6 +111,7 @@ components/
     InviteView.tsx                      S2: Member invite + join form
     GroupProgressDots.tsx               Colored dots per member
     ActivityBoard.tsx                   Per-member rows with rank badges + status icons
+    WidenDatesModal.tsx                 Organizer-only range picker to widen trip window (widen-only guardrail, ESC/click-outside)
   dates/
     DateCalendar.tsx                    Multi-month calendar with window highlight (renders all months in range)
     DateOverlapSurface.tsx              Ranked overlap windows + lock button with 5-state validation
@@ -105,7 +141,9 @@ supabase/migrations/001_initial_schema.sql
 `id` UUID PK, `slug` TEXT UNIQUE (nanoid), `name`, `organizer_id` → auth.users, `date_window_start/end` DATE, `group_size` INT, `origin_city` TEXT, `stage` TEXT (`dates_open` | `voting_open` | `confirmed`), `locked_date_start/end` DATE, `confirmed_destination_id` UUID.
 
 ### `trip_members`
-`id` UUID PK, `trip_id` → trips, `display_name`, `member_token` TEXT, `is_organizer` BOOL, `avatar_color` TEXT, `status` (`joined` | `dates_submitted` | `voted`), `submission_rank` INT, `flight_booked` BOOL, `hotel_booked` BOOL. UNIQUE(trip_id, member_token).
+`id` UUID PK, `trip_id` → trips, `display_name`, `member_token` TEXT, `is_organizer` BOOL, `avatar_color` TEXT, `status` (`joined` | `dates_submitted` | `window_conflict` | `voted`), `submission_rank` INT, `flight_booked` BOOL, `hotel_booked` BOOL. UNIQUE(trip_id, member_token).
+
+`window_conflict` is set when a member flags that none of the trip window works for them (via `/api/members/flag-conflict`). Dashboard surfaces a "widen trip dates" banner; the `widen_trip_window` RPC atomically resets all `window_conflict` members back to `joined`.
 
 ### `date_submissions`
 `id` UUID PK, `trip_id` → trips, `member_id` → trip_members, `available_start` DATE, `available_end` DATE. UNIQUE(trip_id, member_id, available_start, available_end).
@@ -174,9 +212,12 @@ No dark mode (cut from MVP).
 
 ## Dev Commands
 
+Run from `~/Documents/YaarTrip/app`:
+
 ```bash
 npm run dev          # Kills port 3000, clears .next, starts fresh dev server
 npm run build        # Production build (catches lint + type errors)
+npm start            # Serve the production build locally
 npm run lint         # ESLint only
 ```
 
@@ -190,4 +231,4 @@ Interactive 8-screen prototype: `/Users/geethasalem/Documents/YaarTrip/yaartrip_
 
 ## Deployment
 
-Target: Vercel. Env vars needed: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_APP_URL`.
+Live at `yaar-trip.vercel.app`. Env vars needed: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_APP_URL`.
