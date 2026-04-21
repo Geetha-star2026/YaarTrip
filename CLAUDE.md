@@ -2,35 +2,55 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Current Work (as of 2026-04-20)
+## Current Work (as of 2026-04-21)
 
-**Branch:** `feat/ux-flow-v02` — all 12 tasks of `YaarTrip_UX_Flow_Plan.md` complete + two E2E polish tweaks pending commit. Dev server running locally for manual verification, then merge to `main`.
+**Branch:** `feat/member-destinations` — 14/14 code tasks of `YaarTrip_MemberDestinations_Plan.md` complete; build + lint clean. Backend fully smoke-tested earlier (auto-advance fired ~19min after voting_open in test trip). **Multi-browser E2E walkthrough (plan Task 14 step 1) not yet run in this session** — verify on dev server before merging.
 
-**E2E polish (uncommitted, on `DateCalendar.tsx`):**
-- Range-mode unselected dates no longer show `bg-yt-purple-light` tint — reads as neutral white instead of "pre-selected". The light-purple tint is reserved for (a) in-between range fill after both endpoints are picked, and (b) availability-mode tappable dates. Reason: Geetha reported all tappable dates in range mode looked selected on first load.
-- Replaced stacked all-months-at-once view with Month + Year `<select>` dropdowns and a single-month calendar grid. Applies to both modes (range on `/create` + widen-dates modal, and availability on member `/trip/<slug>/dates`).
+**Feature:** Members can add one destination each during a ballot-building sub-phase inside `voting_open`, before voting starts. Complements existing organizer-only `destinations/add` flow. Full spec in memory: `project_yaartrip_member_destinations.md`.
 
 **Progress:**
-- ✅ Task 1: Migrations `002_window_conflict_status.sql` + `003_widen_window_rpc.sql` applied to Supabase
-- ✅ Task 2: `DateCalendar` extended with `mode="range"` + `minDate` props
-- ✅ Task 3: `/trips` organizer home page (server component)
-- ✅ Task 4: Auth callback redirects to `/trips`; landing page auth-aware CTA
-- ✅ Task 5: Create page uses `DateCalendar` range picker
-- ✅ Task 6: "← My trips" link added to DashboardView + ShareLinkView
-- ✅ Task 7: Dashboard prominent share card while `dates_open && members < group_size`
-- ✅ Task 8: Restore-organizer flow (`/api/trips/restore-organizer` + explicit routing)
-- ✅ Task 9: Member flag-conflict (`/api/members/flag-conflict` + dates page toggle)
-- ✅ Task 10: Dashboard conflict banner with "Widen trip dates" button
-- ✅ Task 11: `WidenDatesModal.tsx` (range picker, widen-only guardrail, ESC + click-outside close)
-- ✅ Task 12: `/api/trips/edit-dates` accepts `widen: true` and calls `widen_trip_window` RPC
+- ✅ Task 1: Migration `004_ballot_building.sql` applied (new columns + partial unique index)
+- ✅ Task 2: `types/database.ts` extended
+- ✅ Task 3: `lib/voting-advance.ts` — `maybeAdvanceToVoting()` helper (event-triggered + 24h backstop)
+- ✅ Task 4: `/api/trips/lock-dates` sets `voting_open_at`
+- ✅ Task 5: `/api/destinations/add` rewritten to accept organizer OR member, enforces ballot-building gate, 1-per-member cap, case-insensitive dedupe
+- ✅ Task 6: `/api/members/pass-proposing` created
+- ✅ Task 7: `/api/trips/start-voting` created (organizer override)
+- ✅ Task 8: `/api/destinations/dismiss` created
+- ✅ Task 9: `AddDestinationModal.tsx` component (name + 60-char pitch textarea, click-outside close)
+- ✅ Task 10: `BallotBuildingPanel.tsx` — per-member rows, Add/Pass for self, organizer × dismiss, Start-voting button, live hours-left countdown
+- ✅ Task 11: `DashboardView` renders `BallotBuildingPanel` when `stage=voting_open && voting_started_at IS NULL`; trip page fetches destinations + realtime-subs `destination_options`; footer vote CTAs suppressed during ballot-building
+- ✅ Task 12: `trip/[slug]/layout.tsx` calls `maybeAdvanceToVoting` on every load (24h backstop enforcement)
+- ✅ Task 13: Vote page `router.replace()`s to dashboard while `voting_started_at IS NULL` (client-side gate; plan said server `redirect()` but page is `"use client"`)
+- ✅ Task 14: CLAUDE.md updated (this section). **Manual E2E walkthrough still pending** — plan lists 14-step multi-browser scenario to verify propose/pass/dismiss/start/backstop paths
 
-**Schema additions in this branch:**
-- `trip_members.status` enum now includes `window_conflict` (CHECK constraint + `MemberStatus` TS type)
-- `widen_trip_window(p_trip_id, p_new_start, p_new_end)` RPC — SECURITY DEFINER, widen-only, stage must be `dates_open`, atomically resets `window_conflict` members to `joined`
+**Plan adaptations made during execution:**
+- `BallotBuildingPanel` props match existing `DashboardView` convention (`currentMember: TripMember | null`, `isOrganizer: boolean`) rather than plan's `viewerMemberId`/`viewerMemberToken`/`viewerIsOrganizer` — derives viewer's id + token from `currentMember`.
+- Panel styling uses existing YaarTrip design tokens (`Card`, `yt-purple-light`, `rounded-btn`, `getInitials`) instead of plan's inline Tailwind — visual consistency with rest of dashboard.
+- Panel renders inside the dashboard body alongside existing Cards (doesn't fully replace the dashboard) — keeps the group-progress + date-locked-range surface visible during ballot-building.
+- Trip layout calls `maybeAdvanceToVoting` but skips re-reading the trip afterward — the downstream client page re-fetches its own trip data, so an intermediate re-read in the layout was redundant.
+
+**Schema additions in this branch (migration 004):**
+- `trips.voting_open_at` TIMESTAMPTZ — when ballot-building started (lock-dates sets this)
+- `trips.voting_started_at` TIMESTAMPTZ — `NULL` = ballot-building sub-phase, SET = voting live. No new stage in state machine
+- `destination_options.added_by_member_id` UUID → `trip_members.id` ON DELETE CASCADE. `NULL` = organizer-added (rich card), NOT NULL = member-added (bare name + pitch)
+- `destination_options.member_pitch` TEXT with CHECK(1-60 chars)
+- Partial unique index `uniq_member_added_destination (trip_id, added_by_member_id) WHERE added_by_member_id IS NOT NULL` — enforces 1-per-member cap, DELETE frees slot automatically
+- `trip_members.passed_on_proposing` BOOL DEFAULT FALSE
+- Backfill: existing `voting_open`/`confirmed` trips get `voting_started_at` set to skip ballot-building
+
+**Ballot-building sub-phase — how it works:**
+- `stage=voting_open && voting_started_at IS NULL` → members see by-name row with equal-weight [Add destination] / [Pass] buttons
+- Member adds: POST `/api/destinations/add` with `member_token` + name + pitch. Enforces cap + dedupe. Triggers `maybeAdvanceToVoting`
+- Member passes: POST `/api/members/pass-proposing` with `member_token`. Sets `passed_on_proposing=true`. Triggers `maybeAdvanceToVoting`
+- Organizer dismisses: DELETE via `/api/destinations/dismiss`. Cannot dismiss organizer-added cards (those have NULL `added_by_member_id`). Free slot auto-returned
+- Organizer override: POST `/api/trips/start-voting`. Requires ≥1 destination. Sets `voting_started_at = now()`
+- Auto-advance conditions: (a) every non-organizer has proposed OR passed, (b) `voting_open_at + 24h` elapsed (backstop). Solo-organizer trips advance when ≥1 destination exists. Idempotent — `.is("voting_started_at", null)` guard prevents double-set
 
 **Plan drift notes:**
 - Local `Button` uses `@base-ui/react/button` (base-nova) — does NOT support `asChild`. Use plain styled `<a>` for link-buttons instead of `<Button asChild>`.
 - Supabase SQL editor chokes on bare `$$` in `CREATE FUNCTION` — use tagged `$fn$...$fn$` delimiter.
+- React escape: use `&apos;` in JSX text (not `'`) to avoid ESLint `react/no-unescaped-entities`.
 
 ## What Is This
 
@@ -64,10 +84,12 @@ dates_open → voting_open → confirmed
 ```
 
 - `dates_open`: Members submit available dates. Organizer can lock dates only when ALL members responded AND group size matches AND majority overlap exists.
-- `voting_open`: Dates are locked. Members vote on destinations. Organizer confirms (winner computed server-side from actual votes — no client bias).
+- `voting_open`: Dates are locked. Has two sub-phases gated by `voting_started_at`:
+  - **Ballot-building** (`voting_started_at IS NULL`): members add one destination each (bare name + 60-char pitch) or pass. Organizer can dismiss member-added cards. Advances when all respond OR 24h backstop hits OR organizer overrides.
+  - **Voting live** (`voting_started_at IS NOT NULL`): members vote on frozen ballot. Organizer confirms (winner computed server-side from actual votes — no client bias).
 - `confirmed`: Destination locked. Booking tracker unlocked.
 
-No dead states. Locking dates immediately opens voting.
+No dead states. Locking dates immediately opens voting (ballot-building sub-phase).
 
 ### Session Persistence
 
@@ -96,10 +118,13 @@ app/
     trips/edit-dates/route.ts           Revert to dates_open OR widen window (accepts `widen: true` → widen_trip_window RPC)
     trips/restore-organizer/route.ts    Re-link organizer row when localStorage token lost (auth-gated)
     trips/confirm-destination/route.ts  Confirm destination (winner computed SERVER-SIDE from votes)
+    trips/start-voting/route.ts         Organizer override: end ballot-building early (requires ≥1 destination)
     members/join/route.ts               Join trip
     members/flag-conflict/route.ts      Member toggles window_conflict status (dates don't work for them)
+    members/pass-proposing/route.ts     Member taps "I'm good with organizer's picks" during ballot-building
     dates/submit/route.ts               Submit/re-submit dates
-    destinations/add/route.ts           Add destination option (organizer only)
+    destinations/add/route.ts           Add destination option (organizer rich-card OR member bare-name+pitch; gated by ballot-building)
+    destinations/dismiss/route.ts       Organizer × on member-added card during ballot-building (frees member's slot)
     votes/cast/route.ts                 Cast/change vote (upsert)
     bookings/update/route.ts            Toggle flight/hotel booked (validates member_token)
     og/[slug]/route.tsx                 Dynamic OG image (edge runtime, stage-aware)
@@ -112,6 +137,8 @@ components/
     GroupProgressDots.tsx               Colored dots per member
     ActivityBoard.tsx                   Per-member rows with rank badges + status icons
     WidenDatesModal.tsx                 Organizer-only range picker to widen trip window (widen-only guardrail, ESC/click-outside)
+    AddDestinationModal.tsx             Member ballot-building modal (name + 60-char pitch, click-outside close)
+    BallotBuildingPanel.tsx             Ballot-building sub-phase UI (by-name rows, Add/Pass, organizer dismiss, Start-voting)
   dates/
     DateCalendar.tsx                    Multi-month calendar with window highlight (renders all months in range)
     DateOverlapSurface.tsx              Ranked overlap windows + lock button with 5-state validation
@@ -122,6 +149,7 @@ lib/
   supabase/server.ts                    Server Supabase client (cookie-based)
   supabase/middleware.ts                Session refresh middleware
   hooks/useMemberIdentity.ts            localStorage token + member lookup hook
+  voting-advance.ts                     maybeAdvanceToVoting(tripId) — idempotent helper, fires on member add/pass and layout load
   utils.ts                              shadcn cn() utility
   utils/slug.ts                         nanoid(8) with safe alphabet
   utils/colors.ts                       Avatar colors + initials
@@ -133,15 +161,18 @@ middleware.ts                           Auth middleware (protects /create)
 public/manifest.json                    PWA manifest
 components.json                         shadcn/ui configuration (base-nova style)
 supabase/migrations/001_initial_schema.sql
+supabase/migrations/002_window_conflict_status.sql
+supabase/migrations/003_widen_window_rpc.sql
+supabase/migrations/004_ballot_building.sql
 ```
 
 ## Database Schema
 
 ### `trips`
-`id` UUID PK, `slug` TEXT UNIQUE (nanoid), `name`, `organizer_id` → auth.users, `date_window_start/end` DATE, `group_size` INT, `origin_city` TEXT, `stage` TEXT (`dates_open` | `voting_open` | `confirmed`), `locked_date_start/end` DATE, `confirmed_destination_id` UUID.
+`id` UUID PK, `slug` TEXT UNIQUE (nanoid), `name`, `organizer_id` → auth.users, `date_window_start/end` DATE, `group_size` INT, `origin_city` TEXT, `stage` TEXT (`dates_open` | `voting_open` | `confirmed`), `locked_date_start/end` DATE, `confirmed_destination_id` UUID, `voting_open_at` TIMESTAMPTZ, `voting_started_at` TIMESTAMPTZ (NULL = ballot-building sub-phase).
 
 ### `trip_members`
-`id` UUID PK, `trip_id` → trips, `display_name`, `member_token` TEXT, `is_organizer` BOOL, `avatar_color` TEXT, `status` (`joined` | `dates_submitted` | `window_conflict` | `voted`), `submission_rank` INT, `flight_booked` BOOL, `hotel_booked` BOOL. UNIQUE(trip_id, member_token).
+`id` UUID PK, `trip_id` → trips, `display_name`, `member_token` TEXT, `is_organizer` BOOL, `avatar_color` TEXT, `status` (`joined` | `dates_submitted` | `window_conflict` | `voted`), `submission_rank` INT, `flight_booked` BOOL, `hotel_booked` BOOL, `passed_on_proposing` BOOL DEFAULT FALSE. UNIQUE(trip_id, member_token).
 
 `window_conflict` is set when a member flags that none of the trip window works for them (via `/api/members/flag-conflict`). Dashboard surfaces a "widen trip dates" banner; the `widen_trip_window` RPC atomically resets all `window_conflict` members back to `joined`.
 
@@ -149,7 +180,7 @@ supabase/migrations/001_initial_schema.sql
 `id` UUID PK, `trip_id` → trips, `member_id` → trip_members, `available_start` DATE, `available_end` DATE. UNIQUE(trip_id, member_id, available_start, available_end).
 
 ### `destination_options`
-`id` UUID PK, `trip_id` → trips, `name`, `vibe`, `type`, `type_bg`, `type_color`, `image_url`, `cost_estimate`, `travel_time`, `weather`, `display_order`.
+`id` UUID PK, `trip_id` → trips, `name`, `vibe`, `type`, `type_bg`, `type_color`, `image_url`, `cost_estimate`, `travel_time`, `weather`, `display_order`, `added_by_member_id` UUID → trip_members ON DELETE CASCADE (NULL = organizer-added rich card), `member_pitch` TEXT (1-60 chars, NULL for organizer-added). Partial unique index on (trip_id, added_by_member_id) WHERE added_by_member_id IS NOT NULL.
 
 ### `destination_votes`
 `id` UUID PK, `trip_id` → trips, `member_id` → trip_members, `destination_id` → destination_options. UNIQUE(trip_id, member_id).
