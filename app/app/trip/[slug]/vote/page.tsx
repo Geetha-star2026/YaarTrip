@@ -49,6 +49,13 @@ export default function VotePage() {
 
       const { data: tripData } = await supabase.from("trips").select("*").eq("slug", slug).single();
       if (!tripData) { setLoading(false); return; }
+
+      // Gate: during ballot-building, destination voting isn't open yet.
+      if (tripData.stage === "voting_open" && tripData.voting_started_at === null) {
+        router.replace(`/trip/${slug}`);
+        return;
+      }
+
       setTrip(tripData as Trip);
 
       const [membersRes, destsRes, votesRes] = await Promise.all([
