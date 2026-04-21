@@ -61,6 +61,7 @@ export async function POST(request: Request) {
       stage: "voting_open",
       locked_date_start,
       locked_date_end,
+      voting_open_at: new Date().toISOString(),
     })
     .eq("id", trip_id);
 
