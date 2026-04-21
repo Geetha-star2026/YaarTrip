@@ -115,7 +115,7 @@ export default function InviteView({ trip, members, onJoin }: Props) {
           {/* Organizer login link */}
           <div className="text-center">
             <a
-              href="/login"
+              href={`/login?redirect=/trip/${trip.slug}`}
               className="text-[10px] text-yt-text-muted hover:text-yt-purple"
             >
               Are you the organizer? Log in

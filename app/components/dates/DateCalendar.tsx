@@ -37,6 +37,21 @@ export default function DateCalendar({
   const we = new Date(windowEnd + "T00:00:00");
   const md = minDate ? new Date(minDate + "T00:00:00") : null;
 
+  const initialYM = (() => {
+    const firstSel = initialSelected[0];
+    if (firstSel) {
+      const d = new Date(firstSel + "T00:00:00");
+      return { year: d.getFullYear(), month: d.getMonth() };
+    }
+    if (md && md > ws) {
+      return { year: md.getFullYear(), month: md.getMonth() };
+    }
+    return { year: ws.getFullYear(), month: ws.getMonth() };
+  })();
+
+  const [currentYear, setCurrentYear] = useState<number>(initialYM.year);
+  const [currentMonth, setCurrentMonth] = useState<number>(initialYM.month);
+
   // Generate all months that the window spans
   const months = useMemo(() => {
     const result: MonthData[] = [];
@@ -76,6 +91,32 @@ export default function DateCalendar({
     return result;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [windowStart, windowEnd]);
+
+  const availableYears = useMemo(() => {
+    return Array.from(new Set(months.map((m) => m.year))).sort((a, b) => a - b);
+  }, [months]);
+
+  const monthsForYear = useMemo(() => {
+    return months.filter((m) => m.year === currentYear);
+  }, [months, currentYear]);
+
+  const visibleMonth = useMemo(() => {
+    return (
+      months.find((m) => m.year === currentYear && m.month === currentMonth) ||
+      months[0]
+    );
+  }, [months, currentYear, currentMonth]);
+
+  function handleYearChange(year: number) {
+    setCurrentYear(year);
+    const firstMonthInYear = months.find((m) => m.year === year);
+    if (firstMonthInYear) setCurrentMonth(firstMonthInYear.month);
+  }
+
+  const MONTH_NAMES = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ];
 
   function toggleDate(year: number, month: number, day: number) {
     const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -125,12 +166,14 @@ export default function DateCalendar({
 
   function isSelected(year: number, month: number, day: number): boolean {
     const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    if (selected.has(dateStr)) return true;
-    if (mode === "range" && selected.size === 2) {
-      const sorted = Array.from(selected).sort();
-      return dateStr > sorted[0] && dateStr < sorted[1];
-    }
-    return false;
+    return selected.has(dateStr);
+  }
+
+  function isInBetween(year: number, month: number, day: number): boolean {
+    if (mode !== "range" || selected.size !== 2) return false;
+    const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const sorted = Array.from(selected).sort();
+    return dateStr > sorted[0] && dateStr < sorted[1];
   }
 
   const selectedArr = Array.from(selected).sort();
@@ -163,14 +206,37 @@ export default function DateCalendar({
         </div>
       </div>
 
-      {/* Calendar months */}
-      {months.map((m) => (
-        <div key={`${m.year}-${m.month}`} className="bg-white rounded-card border border-yt-border overflow-hidden">
-          {/* Month header */}
-          <div className="px-4 py-3 border-b border-yt-border">
-            <div className="text-sm font-medium text-yt-text">{m.monthName}</div>
-          </div>
+      {/* Year + month pickers */}
+      <div className="flex gap-2">
+        <select
+          value={currentMonth}
+          onChange={(e) => setCurrentMonth(Number(e.target.value))}
+          className="flex-1 bg-white border border-yt-border rounded-btn px-3 py-2 text-sm text-yt-text focus:border-yt-purple outline-none"
+          aria-label="Month"
+        >
+          {monthsForYear.map((m) => (
+            <option key={m.month} value={m.month}>
+              {MONTH_NAMES[m.month]}
+            </option>
+          ))}
+        </select>
+        <select
+          value={currentYear}
+          onChange={(e) => handleYearChange(Number(e.target.value))}
+          className="w-28 bg-white border border-yt-border rounded-btn px-3 py-2 text-sm text-yt-text focus:border-yt-purple outline-none"
+          aria-label="Year"
+        >
+          {availableYears.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </select>
+      </div>
 
+      {/* Single-month calendar */}
+      {visibleMonth && (
+        <div key={`${visibleMonth.year}-${visibleMonth.month}`} className="bg-white rounded-card border border-yt-border overflow-hidden">
           {/* Calendar grid */}
           <div className="grid grid-cols-7 gap-px px-3 py-3">
             {/* Day headers */}
@@ -184,31 +250,40 @@ export default function DateCalendar({
             ))}
 
             {/* Empty cells for start offset */}
-            {Array.from({ length: m.startDay }).map((_, i) => (
+            {Array.from({ length: visibleMonth.startDay }).map((_, i) => (
               <div key={`e-${i}`} className="aspect-square" />
             ))}
 
             {/* Day cells */}
-            {Array.from({ length: m.daysInMonth }, (_, i) => {
+            {Array.from({ length: visibleMonth.daysInMonth }, (_, i) => {
               const day = i + 1;
-              const inWindow = isInWindow(m.year, m.month, day);
-              const past = isPast(m.year, m.month, day);
+              const inWindow = isInWindow(visibleMonth.year, visibleMonth.month, day);
+              const past = isPast(visibleMonth.year, visibleMonth.month, day);
               const tappable = inWindow && !past;
-              const sel = isSelected(m.year, m.month, day);
+              const sel = isSelected(visibleMonth.year, visibleMonth.month, day);
+              const between = isInBetween(visibleMonth.year, visibleMonth.month, day);
+
+              let cellClass: string;
+              if (sel) {
+                cellClass = "bg-yt-purple text-white font-medium";
+              } else if (between) {
+                cellClass = "bg-yt-purple-light text-yt-purple";
+              } else if (tappable) {
+                cellClass =
+                  mode === "range"
+                    ? "bg-white text-yt-text hover:bg-yt-purple-light"
+                    : "bg-yt-purple-light text-yt-purple hover:bg-yt-purple/20";
+              } else {
+                cellClass = "text-yt-text-subtle opacity-50";
+              }
 
               return (
                 <button
                   key={day}
                   type="button"
-                  onClick={() => tappable && toggleDate(m.year, m.month, day)}
+                  onClick={() => tappable && toggleDate(visibleMonth.year, visibleMonth.month, day)}
                   disabled={!tappable}
-                  className={`aspect-square rounded-[7px] flex items-center justify-center text-sm min-h-touch transition-colors ${
-                    sel
-                      ? "bg-yt-purple text-white font-medium"
-                      : tappable
-                        ? "bg-yt-purple-light text-yt-purple hover:bg-yt-purple/20"
-                        : "text-yt-text-subtle opacity-50"
-                  } ${!tappable ? "pointer-events-none" : "cursor-pointer active:scale-95"}`}
+                  className={`aspect-square rounded-[7px] flex items-center justify-center text-sm min-h-touch transition-colors ${cellClass} ${!tappable ? "pointer-events-none" : "cursor-pointer active:scale-95"}`}
                 >
                   {day}
                 </button>
@@ -216,7 +291,7 @@ export default function DateCalendar({
             })}
           </div>
         </div>
-      ))}
+      )}
 
       {/* Legend */}
       <div className="flex gap-4 px-0.5">
@@ -226,7 +301,7 @@ export default function DateCalendar({
         </div>
         <div className="flex items-center gap-1.5 text-[10px] text-yt-text-muted">
           <div className="w-3 h-3 rounded bg-yt-purple-light border border-yt-purple/20" />
-          {mode === "range" ? "Available" : "Window"}
+          {mode === "range" ? "In your window" : "Window"}
         </div>
       </div>
 
