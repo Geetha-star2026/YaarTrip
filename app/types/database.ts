@@ -15,6 +15,8 @@ export interface Trip {
   locked_date_start: string | null;
   locked_date_end: string | null;
   confirmed_destination_id: string | null;
+  voting_open_at: string | null;
+  voting_started_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -30,6 +32,7 @@ export interface TripMember {
   submission_rank: number | null;
   flight_booked: boolean;
   hotel_booked: boolean;
+  passed_on_proposing: boolean;
   joined_at: string;
   dates_submitted_at: string | null;
   voted_at: string | null;
@@ -57,6 +60,8 @@ export interface DestinationOption {
   travel_time: string | null;
   weather: string | null;
   display_order: number;
+  added_by_member_id: string | null;
+  member_pitch: string | null;
   created_at: string;
 }
 
