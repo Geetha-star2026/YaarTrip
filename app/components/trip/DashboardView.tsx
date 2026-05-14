@@ -40,6 +40,11 @@ export default function DashboardView({
 }: Props) {
   const inBallotBuilding =
     trip.stage === "voting_open" && trip.voting_started_at === null;
+  const ballotStaleNoDest =
+    inBallotBuilding &&
+    destinations.length === 0 &&
+    trip.voting_open_at !== null &&
+    Date.now() - new Date(trip.voting_open_at).getTime() >= 24 * 60 * 60 * 1000;
   const respondedCount = members.filter(
     (m) => m.status === "dates_submitted" || m.status === "voted"
   ).length;
@@ -88,7 +93,7 @@ export default function DashboardView({
   const memberVoted = currentMember?.status === "voted";
 
   async function handleLockDates(startDate: string, endDate: string) {
-    await fetch("/api/trips/lock-dates", {
+    const res = await fetch("/api/trips/lock-dates", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -97,14 +102,26 @@ export default function DashboardView({
         locked_date_end: endDate,
       }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || "Couldn't lock dates. Try again.");
+      return;
+    }
+    window.location.reload();
   }
 
   async function handleEditDates() {
-    await fetch("/api/trips/edit-dates", {
+    const res = await fetch("/api/trips/edit-dates", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ trip_id: trip.id }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || "Couldn't edit dates. Try again.");
+      return;
+    }
+    window.location.reload();
   }
 
   return (
@@ -271,6 +288,18 @@ export default function DashboardView({
               groupSizeMatch={!groupSizeMismatch}
             />
           </Card>
+
+          {/* 24h backstop elapsed but no destinations exist — guard in maybeAdvanceToVoting blocks the advance, so nudge the organizer */}
+          {ballotStaleNoDest && isOrganizer && (
+            <Card className="p-4 bg-yt-gold-light border-yt-gold/20">
+              <div className="text-sm font-medium text-yt-gold-dark">
+                24h elapsed, no destinations yet
+              </div>
+              <div className="text-xs text-yt-gold-dark/70 mt-1">
+                Add a destination to start voting, or invite more yaars.
+              </div>
+            </Card>
+          )}
 
           {/* Ballot-building sub-phase: members add one destination each */}
           {inBallotBuilding && (

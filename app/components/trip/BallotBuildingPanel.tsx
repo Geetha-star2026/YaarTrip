@@ -157,7 +157,7 @@ export default function BallotBuildingPanel({
                   <div className="mt-1 text-xs text-yt-text-muted italic">
                     Passed — happy with others&apos; picks
                   </div>
-                ) : isSelf && !m.is_organizer ? (
+                ) : isSelf ? (
                   <div className="mt-2 flex gap-2">
                     <button
                       disabled={busy}

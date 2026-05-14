@@ -5,19 +5,10 @@ import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useMemberIdentity } from "@/lib/hooks/useMemberIdentity";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { formatDateRange } from "@/lib/utils/date-overlap";
 import { getInitials } from "@/lib/utils/colors";
 import type { Trip, TripMember, DestinationOption, DestinationVote } from "@/types/database";
-
-const TYPE_PRESETS = [
-  { label: "Beach", bg: "#E6F1FB", color: "#0C447C" },
-  { label: "Scenic", bg: "#E1F5EE", color: "#085041" },
-  { label: "Heritage", bg: "#FAEEDA", color: "#633806" },
-  { label: "Adventure", bg: "#FAECE7", color: "#712B13" },
-  { label: "City", bg: "#EEEDFE", color: "#3C3489" },
-];
 
 export default function VotePage() {
   const params = useParams();
@@ -31,15 +22,7 @@ export default function VotePage() {
   const [selectedDest, setSelectedDest] = useState<string | null>(null);
   const [isOrganizer, setIsOrganizer] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [showAddForm, setShowAddForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-
-  // Add form state
-  const [newName, setNewName] = useState("");
-  const [newVibe, setNewVibe] = useState("");
-  const [newType, setNewType] = useState(TYPE_PRESETS[0]);
-  const [newCost, setNewCost] = useState("");
-  const [newTravel, setNewTravel] = useState("");
 
   const { member, memberToken, loading: memberLoading } = useMemberIdentity(trip?.id || "");
 
@@ -82,34 +65,6 @@ export default function VotePage() {
     const myVote = votes.find((v) => v.member_id === member.id);
     if (myVote) setSelectedDest(myVote.destination_id);
   }, [member, votes]);
-
-  async function handleAddDestination(e: React.FormEvent) {
-    e.preventDefault();
-    if (!trip || !newName.trim()) return;
-
-    const res = await fetch("/api/destinations/add", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        trip_id: trip.id,
-        name: newName.trim(),
-        vibe: newVibe.trim() || null,
-        type: newType.label,
-        type_bg: newType.bg,
-        type_color: newType.color,
-        cost_estimate: newCost.trim() || null,
-        travel_time: newTravel.trim() || null,
-        display_order: destinations.length,
-      }),
-    });
-
-    if (res.ok) {
-      const { destination } = await res.json();
-      setDestinations((prev) => [...prev, destination]);
-      setNewName(""); setNewVibe(""); setNewCost(""); setNewTravel("");
-      setShowAddForm(false);
-    }
-  }
 
   async function handleVote() {
     if (!trip || !memberToken || !selectedDest) return;
@@ -301,41 +256,6 @@ export default function VotePage() {
             );
           })}
 
-          {/* Add destination (organizer only) */}
-          {isOrganizer && destinations.length < 3 && (
-            <>
-              {!showAddForm ? (
-                <button onClick={() => setShowAddForm(true)} className="w-full py-3 rounded-card border-2 border-dashed border-yt-purple/30 text-sm font-medium text-yt-purple hover:bg-yt-purple-light transition-colors">
-                  + Add destination option
-                </button>
-              ) : (
-                <Card className="p-4 bg-white border-yt-border">
-                  <div className="text-xs font-medium text-yt-text-muted uppercase tracking-wider mb-3">Add destination</div>
-                  <form onSubmit={handleAddDestination} className="space-y-3">
-                    <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Destination name" required className="border-yt-border" />
-                    <Input value={newVibe} onChange={(e) => setNewVibe(e.target.value)} placeholder="Vibe (e.g. Beach and nights)" className="border-yt-border" />
-                    <div className="flex gap-1.5 flex-wrap">
-                      {TYPE_PRESETS.map((t) => (
-                        <button key={t.label} type="button" onClick={() => setNewType(t)}
-                          className={`px-2.5 py-1 rounded-pill text-[10px] font-medium transition-colors ${newType.label === t.label ? "ring-2 ring-yt-purple" : ""}`}
-                          style={{ backgroundColor: t.bg, color: t.color }}>
-                          {t.label}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Input value={newCost} onChange={(e) => setNewCost(e.target.value)} placeholder="~Rs.8,000/person" className="border-yt-border text-xs" />
-                      <Input value={newTravel} onChange={(e) => setNewTravel(e.target.value)} placeholder="1h 20m from BLR" className="border-yt-border text-xs" />
-                    </div>
-                    <div className="flex gap-2">
-                      <Button type="button" variant="outline" onClick={() => setShowAddForm(false)} className="flex-1">Cancel</Button>
-                      <Button type="submit" className="flex-1 bg-yt-purple hover:bg-yt-purple-dark text-white">Add</Button>
-                    </div>
-                  </form>
-                </Card>
-              )}
-            </>
-          )}
         </div>
       </div>
 

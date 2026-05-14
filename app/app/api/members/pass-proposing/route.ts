@@ -27,15 +27,12 @@ export async function POST(request: Request) {
 
   const { data: member } = await supabase
     .from("trip_members")
-    .select("id, is_organizer")
+    .select("id")
     .eq("trip_id", trip_id)
     .eq("member_token", member_token)
     .single();
 
   if (!member) return NextResponse.json({ error: "Not a member" }, { status: 403 });
-  if (member.is_organizer) {
-    return NextResponse.json({ error: "Organizer does not pass" }, { status: 400 });
-  }
 
   const { data: existingAdd } = await supabase
     .from("destination_options")

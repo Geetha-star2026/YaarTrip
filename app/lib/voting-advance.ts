@@ -42,11 +42,7 @@ export async function maybeAdvanceToVoting(tripId: string): Promise<boolean> {
 
     const nonOrganizers = members.filter((m) => !m.is_organizer);
     if (nonOrganizers.length === 0) {
-      const { count } = await supabase
-        .from("destination_options")
-        .select("id", { count: "exact", head: true })
-        .eq("trip_id", tripId);
-      advance = (count ?? 0) > 0;
+      advance = true;
     } else {
       const nonOrgIds = nonOrganizers.map((m) => m.id);
       const { data: adds } = await supabase
@@ -63,6 +59,12 @@ export async function maybeAdvanceToVoting(tripId: string): Promise<boolean> {
   }
 
   if (!advance) return false;
+
+  const { count: destCount } = await supabase
+    .from("destination_options")
+    .select("id", { count: "exact", head: true })
+    .eq("trip_id", tripId);
+  if ((destCount ?? 0) === 0) return false;
 
   const { error } = await supabase
     .from("trips")

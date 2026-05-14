@@ -2,55 +2,59 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Current Work (as of 2026-04-21)
+## Current Work — Resume here tomorrow (paused 2026-05-14 evening)
 
-**Branch:** `feat/member-destinations` — 14/14 code tasks of `YaarTrip_MemberDestinations_Plan.md` complete; build + lint clean. Backend fully smoke-tested earlier (auto-advance fired ~19min after voting_open in test trip). **Multi-browser E2E walkthrough (plan Task 14 step 1) not yet run in this session** — verify on dev server before merging.
+**Branch:** `feat/member-destinations` — B1.1–B1.4 coded + lint/type-clean + committed. Local-only, not pushed. Mid-E2E.
 
-**Feature:** Members can add one destination each during a ballot-building sub-phase inside `voting_open`, before voting starts. Complements existing organizer-only `destinations/add` flow. Full spec in memory: `project_yaartrip_member_destinations.md`.
+### Done this session
+- **B1.1** — `lib/voting-advance.ts` universal dest-count guard + `DashboardView.tsx` gold "24h elapsed, no destinations yet" banner (organizer-only, fires when `voting_open_at + 24h` elapsed AND `destinations=0`). **Verified ✅** on slug `f6sxmrgf`.
+- **B1.2** — `DashboardView.tsx` `handleLockDates` + adjacent `handleEditDates` now check `res.ok`, reload on success, `alert()` on failure. **Not yet exercised** (needs fresh test trip locked on localhost — prior trip was locked on prod which doesn't have this code).
+- **B1.3** — `BallotBuildingPanel.tsx` removes `&& !m.is_organizer` so organizer's row shows Add/Pass. **Plus API fixes:** `destinations/add/route.ts` now uses `richCardPath` flag (true only when no `member_token` is sent) so organizer pitching via panel stores correctly as `added_by_member_id = org's id, member_pitch = "..."` instead of collapsing to `NULL`+`NULL`. `pass-proposing/route.ts` no longer rejects organizer. **Panel UI verified ✅**, **DB persistence not yet verified** (blocked on token mismatch — see below).
+- **B1.4** — Deleted ~70 lines from `app/app/trip/[slug]/vote/page.tsx`: `TYPE_PRESETS`, 5 form state vars, `handleAddDestination`, the dead "+ Add destination option" block, and the now-unused `Input` import. **Not yet exercised.**
 
-**Progress:**
-- ✅ Task 1: Migration `004_ballot_building.sql` applied (new columns + partial unique index)
-- ✅ Task 2: `types/database.ts` extended
-- ✅ Task 3: `lib/voting-advance.ts` — `maybeAdvanceToVoting()` helper (event-triggered + 24h backstop)
-- ✅ Task 4: `/api/trips/lock-dates` sets `voting_open_at`
-- ✅ Task 5: `/api/destinations/add` rewritten to accept organizer OR member, enforces ballot-building gate, 1-per-member cap, case-insensitive dedupe
-- ✅ Task 6: `/api/members/pass-proposing` created
-- ✅ Task 7: `/api/trips/start-voting` created (organizer override)
-- ✅ Task 8: `/api/destinations/dismiss` created
-- ✅ Task 9: `AddDestinationModal.tsx` component (name + 60-char pitch textarea, click-outside close)
-- ✅ Task 10: `BallotBuildingPanel.tsx` — per-member rows, Add/Pass for self, organizer × dismiss, Start-voting button, live hours-left countdown
-- ✅ Task 11: `DashboardView` renders `BallotBuildingPanel` when `stage=voting_open && voting_started_at IS NULL`; trip page fetches destinations + realtime-subs `destination_options`; footer vote CTAs suppressed during ballot-building
-- ✅ Task 12: `trip/[slug]/layout.tsx` calls `maybeAdvanceToVoting` on every load (24h backstop enforcement)
-- ✅ Task 13: Vote page `router.replace()`s to dashboard while `voting_started_at IS NULL` (client-side gate; plan said server `redirect()` but page is `"use client"`)
-- ✅ Task 14: CLAUDE.md updated (this section). **Manual E2E walkthrough still pending** — plan lists 14-step multi-browser scenario to verify propose/pass/dismiss/start/backstop paths
+### Stuck point
+Test trip `slug='f6sxmrgf'` on localhost:3000. After cleaning up a duplicate organizer row in Supabase and updating the surviving row's `member_token` to match localhost's localStorage, the panel still doesn't render `(you)` on the organizer row → no Add/Pass buttons → can't run Case 10.
 
-**Plan adaptations made during execution:**
-- `BallotBuildingPanel` props match existing `DashboardView` convention (`currentMember: TripMember | null`, `isOrganizer: boolean`) rather than plan's `viewerMemberId`/`viewerMemberToken`/`viewerIsOrganizer` — derives viewer's id + token from `currentMember`.
-- Panel styling uses existing YaarTrip design tokens (`Card`, `yt-purple-light`, `rounded-btn`, `getInitials`) instead of plan's inline Tailwind — visual consistency with rest of dashboard.
-- Panel renders inside the dashboard body alongside existing Cards (doesn't fully replace the dashboard) — keeps the group-progress + date-locked-range surface visible during ballot-building.
-- Trip layout calls `maybeAdvanceToVoting` but skips re-reading the trip afterward — the downstream client page re-fetches its own trip data, so an intermediate re-read in the layout was redundant.
+**Suspected cause:** the DevTools Application tab displays `yt_member_token` with a leading `P` artifact (a UI render quirk; UUIDs are 36 chars). The SQL UPDATE for re-linking may have stored the 37-char `P29b449b3-...` value while localStorage actually holds the clean 36-char `29b449b3-...`. Result: `useMemberIdentity` finds no row → `currentMember=null` → `isSelf=false`.
 
-**Schema additions in this branch (migration 004):**
-- `trips.voting_open_at` TIMESTAMPTZ — when ballot-building started (lock-dates sets this)
-- `trips.voting_started_at` TIMESTAMPTZ — `NULL` = ballot-building sub-phase, SET = voting live. No new stage in state machine
-- `destination_options.added_by_member_id` UUID → `trip_members.id` ON DELETE CASCADE. `NULL` = organizer-added (rich card), NOT NULL = member-added (bare name + pitch)
-- `destination_options.member_pitch` TEXT with CHECK(1-60 chars)
-- Partial unique index `uniq_member_added_destination (trip_id, added_by_member_id) WHERE added_by_member_id IS NOT NULL` — enforces 1-per-member cap, DELETE frees slot automatically
-- `trip_members.passed_on_proposing` BOOL DEFAULT FALSE
-- Backfill: existing `voting_open`/`confirmed` trips get `voting_started_at` set to skip ballot-building
+### Tomorrow — first three commands
 
-**Ballot-building sub-phase — how it works:**
-- `stage=voting_open && voting_started_at IS NULL` → members see by-name row with equal-weight [Add destination] / [Pass] buttons
-- Member adds: POST `/api/destinations/add` with `member_token` + name + pitch. Enforces cap + dedupe. Triggers `maybeAdvanceToVoting`
-- Member passes: POST `/api/members/pass-proposing` with `member_token`. Sets `passed_on_proposing=true`. Triggers `maybeAdvanceToVoting`
-- Organizer dismisses: DELETE via `/api/destinations/dismiss`. Cannot dismiss organizer-added cards (those have NULL `added_by_member_id`). Free slot auto-returned
+1. `cd /Users/geethasalem/Documents/YaarTrip/app && npm run dev`
+2. In localhost devtools **Console tab** (not Application tab), paste and Enter:
+   ```js
+   JSON.stringify(localStorage.getItem('yt_member_token'))
+   ```
+   Note the exact value AND length (should be 36 hex+dashes inside the quotes).
+3. In Supabase SQL editor:
+   ```sql
+   SELECT member_token, length(member_token) AS len
+   FROM trip_members
+   WHERE trip_id = (SELECT id FROM trips WHERE slug = 'f6sxmrgf') AND is_organizer = TRUE;
+   ```
+   If `len = 37`, run:
+   ```sql
+   UPDATE trip_members
+   SET member_token = 'PASTE_CONSOLE_VALUE_WITHOUT_OUTER_QUOTES_HERE'
+   WHERE trip_id = (SELECT id FROM trips WHERE slug = 'f6sxmrgf') AND is_organizer = TRUE;
+   ```
+
+Then hard-reload `localhost:3000/trip/f6sxmrgf` (Cmd+Shift+R) — `(you)` should appear next to organizer row, Add my pick / I'm good buttons visible. Continue Case 10 (add destination, verify DB persistence) → Case 11 (solo-organizer) → Case 12 (vote page) → Case 9b (all-passed).
+
+### New bug discovered tonight (not blocking B1.x, file later)
+`app/app/api/trips/restore-organizer/route.ts:45-55` blindly inserts a new `is_organizer:true` row whenever localStorage token doesn't match. Should first check whether an organizer row already exists for `(trip_id, organizer_id=user.id)` and re-link its `member_token` instead. Triggered for Geetha when she opened a prod-created trip on localhost (different domain → empty localStorage → `window.prompt("What should your yaars call you?")` → duplicate organizer row). Manual SQL cleanup needed each time it happens until fixed.
+
+### Other queued work
+See `NEXT_RELEASE.md` for full bug bodies. Plan docs at repo root (`YaarTrip_*Plan.md`).
+
+## Ballot-Building Sub-Phase
+
+`stage=voting_open` has two sub-phases gated by `trips.voting_started_at`:
+- `voting_started_at IS NULL` → ballot-building: members see by-name row with [Add destination] / [Pass] buttons
+- Member adds: POST `/api/destinations/add` with `member_token` + name + pitch. Enforces 1-per-member cap + dedupe. Triggers `maybeAdvanceToVoting`
+- Member passes: POST `/api/members/pass-proposing`. Sets `passed_on_proposing=true`. Triggers `maybeAdvanceToVoting`
+- Organizer dismisses: DELETE via `/api/destinations/dismiss`. Cannot dismiss organizer-added cards (those have NULL `added_by_member_id`). Frees member's slot
 - Organizer override: POST `/api/trips/start-voting`. Requires ≥1 destination. Sets `voting_started_at = now()`
-- Auto-advance conditions: (a) every non-organizer has proposed OR passed, (b) `voting_open_at + 24h` elapsed (backstop). Solo-organizer trips advance when ≥1 destination exists. Idempotent — `.is("voting_started_at", null)` guard prevents double-set
-
-**Plan drift notes:**
-- Local `Button` uses `@base-ui/react/button` (base-nova) — does NOT support `asChild`. Use plain styled `<a>` for link-buttons instead of `<Button asChild>`.
-- Supabase SQL editor chokes on bare `$$` in `CREATE FUNCTION` — use tagged `$fn$...$fn$` delimiter.
-- React escape: use `&apos;` in JSX text (not `'`) to avoid ESLint `react/no-unescaped-entities`.
+- Auto-advance: (a) every non-organizer has proposed OR passed, (b) `voting_open_at + 24h` elapsed (backstop). Solo-organizer trips advance when ≥1 destination exists. Idempotent — `.is("voting_started_at", null)` guard prevents double-set
 
 ## What Is This
 
@@ -96,6 +100,12 @@ No dead states. Locking dates immediately opens voting (ballot-building sub-phas
 Members returning to the same trip link (hours/days later) land exactly where they left off. The `yt_member_token` in localStorage maps to their `trip_members` row. On page load: check auth session (organizer?) → check localStorage token → skip join form if member exists → hydrate full state from DB.
 
 ## Project Structure
+
+**Top-level reference files** (in repo root, not in `app/`):
+- `CLAUDE.md` — this file
+- `NEXT_RELEASE.md` — release-tracking doc; bugs/features queued for the next release with symptom + root cause + proposed fix + target branch
+- `YaarTrip_MemberDestinations_Plan.md` — completed plan for `feat/member-destinations`
+- `YaarTrip_EditGroupSize_Plan.md` — queued plan for `feat/edit-group-size`
 
 ```
 app/
@@ -240,6 +250,9 @@ No dark mode (cut from MVP).
 6. **CSS setup** — Uses standard Tailwind v3 directives (`@tailwind base/components/utilities`). Do NOT add `@import "shadcn/tailwind.css"` — that path doesn't resolve and breaks all styles.
 7. **Multi-month calendar** — DateCalendar renders all months between `windowStart` and `windowEnd`, not just the first month. Functions take `(year, month, day)` parameters.
 8. **Supabase keys** — All access uses `process.env` variables. No hardcoded keys. `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are public by design (Supabase anon key is safe to expose — RLS controls access).
+9. **`@base-ui/react/button`** — The local `Button` (base-nova style) does NOT support `asChild`. For link-buttons, use a plain styled `<a>` instead of `<Button asChild>`.
+10. **Supabase SQL editor `$$` parsing** — Bare `$$` in `CREATE FUNCTION` bodies chokes the SQL editor. Use a tagged delimiter (`$fn$ ... $fn$`) when writing migrations.
+11. **JSX apostrophes** — Use `&apos;` in JSX text (not a bare `'`) to avoid ESLint `react/no-unescaped-entities`.
 
 ## Dev Commands
 
@@ -250,7 +263,10 @@ npm run dev          # Kills port 3000, clears .next, starts fresh dev server
 npm run build        # Production build (catches lint + type errors)
 npm start            # Serve the production build locally
 npm run lint         # ESLint only
+npx tsc --noEmit     # Fast type-only check (no build)
 ```
+
+**Migrations** in `app/supabase/migrations/` are applied **manually via the Supabase SQL editor** in the dashboard — there is no `supabase db push` workflow wired up here. Order matters; apply in filename order. See gotcha #10 about `$$` delimiters.
 
 ## What's Explicitly Out of MVP
 

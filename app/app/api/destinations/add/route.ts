@@ -44,14 +44,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Trip not found" }, { status: 404 });
   }
 
-  // Determine identity: organizer session OR member_token.
-  let isOrganizer = false;
+  // Two add paths:
+  //   member_token present  → bare-name+pitch row (added_by_member_id = member's row id).
+  //                           Works for any trip_member, including the organizer pitching from BallotBuildingPanel.
+  //   no member_token       → rich-card row (added_by_member_id = null). Requires organizer auth session.
+  let richCardPath = false;
   let memberRowId: string | null = null;
 
   if (member_token) {
     const { data: member } = await supabase
       .from("trip_members")
-      .select("id, is_organizer")
+      .select("id")
       .eq("trip_id", trip_id)
       .eq("member_token", member_token)
       .single();
@@ -59,7 +62,6 @@ export async function POST(request: Request) {
     if (!member) {
       return NextResponse.json({ error: "Not a member of this trip" }, { status: 403 });
     }
-    isOrganizer = member.is_organizer;
     memberRowId = member.id;
   } else {
     const authClient = await createAuthClient();
@@ -67,7 +69,7 @@ export async function POST(request: Request) {
     if (!user || user.id !== trip.organizer_id) {
       return NextResponse.json({ error: "Not authorized" }, { status: 403 });
     }
-    isOrganizer = true;
+    richCardPath = true;
   }
 
   // Ballot-building gate applies to EVERYONE (organizer included) on this route.
@@ -94,8 +96,9 @@ export async function POST(request: Request) {
     );
   }
 
-  // Member-path validations
-  if (!isOrganizer) {
+  // Bare-name path validations (applies whenever the caller went through member_token,
+  // including the organizer pitching from BallotBuildingPanel).
+  if (!richCardPath) {
     if (!member_pitch || typeof member_pitch !== "string") {
       return NextResponse.json({ error: "member_pitch is required" }, { status: 400 });
     }
@@ -120,7 +123,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const insertPayload = isOrganizer
+  const insertPayload = richCardPath
     ? {
         trip_id,
         name: trimmedName,
@@ -158,8 +161,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  // Member-add counts as a response — check if everyone's now responded.
-  if (!isOrganizer) {
+  // Any bare-name add (member or organizer-via-panel) counts as a response and can
+  // unblock auto-advance (e.g. organizer's add satisfies B1.1's dest-count guard).
+  if (!richCardPath) {
     await maybeAdvanceToVoting(trip_id);
   }
 
