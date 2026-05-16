@@ -27,6 +27,14 @@ export async function POST(request: Request) {
     );
   }
 
+  const groupSizeNum = Number(group_size);
+  if (!Number.isInteger(groupSizeNum) || groupSizeNum < 2 || groupSizeNum > 20) {
+    return NextResponse.json(
+      { error: "Group size must be a whole number between 2 and 20." },
+      { status: 400 }
+    );
+  }
+
   // Use service role client for writes (bypasses RLS)
   const serviceClient = createServiceClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -57,7 +65,7 @@ export async function POST(request: Request) {
       organizer_id: user.id,
       date_window_start,
       date_window_end,
-      group_size: Number(group_size),
+      group_size: groupSizeNum,
       origin_city: origin_city || null,
       stage: "dates_open",
     })
