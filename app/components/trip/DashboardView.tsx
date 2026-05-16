@@ -12,6 +12,7 @@ import type {
 import GroupProgressDots from "./GroupProgressDots";
 import ActivityBoard from "./ActivityBoard";
 import WidenDatesModal from "./WidenDatesModal";
+import EditGroupSizeModal from "./EditGroupSizeModal";
 import BallotBuildingPanel from "./BallotBuildingPanel";
 import DateOverlapSurface from "@/components/dates/DateOverlapSurface";
 import { getWhatsAppShareUrl } from "@/lib/utils/share";
@@ -72,6 +73,7 @@ export default function DashboardView({
 
   const [copied, setCopied] = useState(false);
   const [showWidenModal, setShowWidenModal] = useState(false);
+  const [showEditGroupSizeModal, setShowEditGroupSizeModal] = useState(false);
   const tripUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/trip/${trip.slug}`
@@ -252,6 +254,12 @@ export default function DashboardView({
                   ? `Missing few. Please check (${members.length} of ${trip.group_size} joined)`
                   : `More members in group than original created. Please check (${members.length} of ${trip.group_size})`}
               </div>
+              <button
+                onClick={() => setShowEditGroupSizeModal(true)}
+                className="mt-2 inline-flex items-center justify-center px-3 py-1.5 rounded-btn text-xs font-medium bg-yt-purple-light text-yt-purple-dark active:scale-[0.97] transition-transform"
+              >
+                Update group size
+              </button>
             </Card>
           )}
 
@@ -449,6 +457,17 @@ export default function DashboardView({
           onClose={() => setShowWidenModal(false)}
           onSaved={() => {
             setShowWidenModal(false);
+            window.location.reload();
+          }}
+        />
+      )}
+      {showEditGroupSizeModal && (
+        <EditGroupSizeModal
+          trip={trip}
+          actualMembers={members.length}
+          onClose={() => setShowEditGroupSizeModal(false)}
+          onSaved={() => {
+            setShowEditGroupSizeModal(false);
             window.location.reload();
           }}
         />
