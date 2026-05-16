@@ -255,6 +255,7 @@ export default function DashboardView({
                   : `More members in group than original created. Please check (${members.length} of ${trip.group_size})`}
               </div>
               <button
+                type="button"
                 onClick={() => setShowEditGroupSizeModal(true)}
                 className="mt-2 inline-flex items-center justify-center px-3 py-1.5 rounded-btn text-xs font-medium bg-yt-purple-light text-yt-purple-dark active:scale-[0.97] transition-transform"
               >
