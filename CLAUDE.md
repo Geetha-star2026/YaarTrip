@@ -2,60 +2,6 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Current Work — Resume here tomorrow (paused 2026-05-14 evening)
-
-**Branch:** `feat/member-destinations` — B1.1–B1.4 coded + lint/type-clean + committed. Local-only, not pushed. Mid-E2E.
-
-### Done this session
-- **B1.1** — `lib/voting-advance.ts` universal dest-count guard + `DashboardView.tsx` gold "24h elapsed, no destinations yet" banner (organizer-only, fires when `voting_open_at + 24h` elapsed AND `destinations=0`). **Verified ✅** on slug `f6sxmrgf`.
-- **B1.2** — `DashboardView.tsx` `handleLockDates` + adjacent `handleEditDates` now check `res.ok`, reload on success, `alert()` on failure. **Not yet exercised** (needs fresh test trip locked on localhost — prior trip was locked on prod which doesn't have this code).
-- **B1.3** — `BallotBuildingPanel.tsx` removes `&& !m.is_organizer` so organizer's row shows Add/Pass. **Plus API fixes:** `destinations/add/route.ts` now uses `richCardPath` flag (true only when no `member_token` is sent) so organizer pitching via panel stores correctly as `added_by_member_id = org's id, member_pitch = "..."` instead of collapsing to `NULL`+`NULL`. `pass-proposing/route.ts` no longer rejects organizer. **Panel UI verified ✅**, **DB persistence not yet verified** (blocked on token mismatch — see below).
-- **B1.4** — Deleted ~70 lines from `app/app/trip/[slug]/vote/page.tsx`: `TYPE_PRESETS`, 5 form state vars, `handleAddDestination`, the dead "+ Add destination option" block, and the now-unused `Input` import. **Not yet exercised.**
-
-### Stuck point
-Test trip `slug='f6sxmrgf'` on localhost:3000. After cleaning up a duplicate organizer row in Supabase and updating the surviving row's `member_token` to match localhost's localStorage, the panel still doesn't render `(you)` on the organizer row → no Add/Pass buttons → can't run Case 10.
-
-**Suspected cause:** the DevTools Application tab displays `yt_member_token` with a leading `P` artifact (a UI render quirk; UUIDs are 36 chars). The SQL UPDATE for re-linking may have stored the 37-char `P29b449b3-...` value while localStorage actually holds the clean 36-char `29b449b3-...`. Result: `useMemberIdentity` finds no row → `currentMember=null` → `isSelf=false`.
-
-### Tomorrow — first three commands
-
-1. `cd /Users/geethasalem/Documents/YaarTrip/app && npm run dev`
-2. In localhost devtools **Console tab** (not Application tab), paste and Enter:
-   ```js
-   JSON.stringify(localStorage.getItem('yt_member_token'))
-   ```
-   Note the exact value AND length (should be 36 hex+dashes inside the quotes).
-3. In Supabase SQL editor:
-   ```sql
-   SELECT member_token, length(member_token) AS len
-   FROM trip_members
-   WHERE trip_id = (SELECT id FROM trips WHERE slug = 'f6sxmrgf') AND is_organizer = TRUE;
-   ```
-   If `len = 37`, run:
-   ```sql
-   UPDATE trip_members
-   SET member_token = 'PASTE_CONSOLE_VALUE_WITHOUT_OUTER_QUOTES_HERE'
-   WHERE trip_id = (SELECT id FROM trips WHERE slug = 'f6sxmrgf') AND is_organizer = TRUE;
-   ```
-
-Then hard-reload `localhost:3000/trip/f6sxmrgf` (Cmd+Shift+R) — `(you)` should appear next to organizer row, Add my pick / I'm good buttons visible. Continue Case 10 (add destination, verify DB persistence) → Case 11 (solo-organizer) → Case 12 (vote page) → Case 9b (all-passed).
-
-### New bug discovered tonight (not blocking B1.x, file later)
-`app/app/api/trips/restore-organizer/route.ts:45-55` blindly inserts a new `is_organizer:true` row whenever localStorage token doesn't match. Should first check whether an organizer row already exists for `(trip_id, organizer_id=user.id)` and re-link its `member_token` instead. Triggered for Geetha when she opened a prod-created trip on localhost (different domain → empty localStorage → `window.prompt("What should your yaars call you?")` → duplicate organizer row). Manual SQL cleanup needed each time it happens until fixed.
-
-### Other queued work
-See `NEXT_RELEASE.md` for full bug bodies. Plan docs at repo root (`YaarTrip_*Plan.md`).
-
-## Ballot-Building Sub-Phase
-
-`stage=voting_open` has two sub-phases gated by `trips.voting_started_at`:
-- `voting_started_at IS NULL` → ballot-building: members see by-name row with [Add destination] / [Pass] buttons
-- Member adds: POST `/api/destinations/add` with `member_token` + name + pitch. Enforces 1-per-member cap + dedupe. Triggers `maybeAdvanceToVoting`
-- Member passes: POST `/api/members/pass-proposing`. Sets `passed_on_proposing=true`. Triggers `maybeAdvanceToVoting`
-- Organizer dismisses: DELETE via `/api/destinations/dismiss`. Cannot dismiss organizer-added cards (those have NULL `added_by_member_id`). Frees member's slot
-- Organizer override: POST `/api/trips/start-voting`. Requires ≥1 destination. Sets `voting_started_at = now()`
-- Auto-advance: (a) every non-organizer has proposed OR passed, (b) `voting_open_at + 24h` elapsed (backstop). Solo-organizer trips advance when ≥1 destination exists. Idempotent — `.is("voting_started_at", null)` guard prevents double-set
-
 ## What Is This
 
 YaarTrip is a WhatsApp-adjacent coordination layer for Indian friend groups. It solves the 2-4 week gap between "let's go somewhere" and "we're confirmed." Non-negotiable constraint: a non-organizer participates in <60 seconds, no app download, no account creation.

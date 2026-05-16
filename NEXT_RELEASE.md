@@ -204,3 +204,50 @@ When fixing, also revisit the "Start voting now" button label and disabled state
 ### E2E coverage to add
 
 Manual case: organizer-only trip (group_size=1) → lock dates → expect Add/Pass buttons on organizer's row → organizer adds "Goa" + pitch → "Start voting now" enables → click → voting starts. Same flow with multi-member trip, organizer adds a destination from their own row.
+
+---
+
+## Bug: Restore-as-organizer creates duplicate trip_members row
+
+**Discovered:** 2026-05-14 during `feat/member-destinations` E2E on slug `f6sxmrgf`.
+**Status:** open. Not blocking the `feat/member-destinations` merge — file as a follow-up.
+
+### Symptom
+
+When the organizer opens a trip they originally created in production from a different domain (e.g. localhost), their `yt_member_token` localStorage is empty, so the page prompts `"What should your yaars call you?"` and the restore-organizer endpoint inserts a brand-new `trip_members` row with `is_organizer=TRUE`. The original organizer row still exists with the old `member_token`, so the trip now has **two organizer rows**. Manual SQL cleanup is required each time it happens (delete duplicate, update surviving row's `member_token` to match the new localStorage value).
+
+Downstream effect: `useMemberIdentity` can match either row depending on which token is in localStorage; the BallotBuildingPanel may render the wrong row as `(you)`, and `currentMember` may be `null` if neither matches cleanly.
+
+### Root cause
+
+`app/app/api/trips/restore-organizer/route.ts:45-55` blindly inserts a new `is_organizer:true` row whenever the supplied localStorage token doesn't match an existing row, with no check for an existing organizer row keyed on `(trip_id, organizer_id = auth.uid())`.
+
+### Proposed fix
+
+Before inserting, query for an existing organizer row owned by the authenticated user:
+
+```ts
+const { data: existing } = await supabase
+  .from("trip_members")
+  .select("id, member_token")
+  .eq("trip_id", trip_id)
+  .eq("is_organizer", true)
+  .maybeSingle();
+
+if (existing) {
+  // Re-link: update the existing row's member_token to the new localStorage value
+  await supabase
+    .from("trip_members")
+    .update({ member_token })
+    .eq("id", existing.id);
+  return NextResponse.json({ ok: true, member_id: existing.id });
+}
+
+// No existing organizer row — safe to insert (legacy/recovery case)
+```
+
+Gate the auth check against `trips.organizer_id` so a non-organizer authed user can't hijack the organizer slot.
+
+### E2E coverage to add
+
+Manual case: create a trip on prod → open the same `/trip/[slug]` on localhost (different domain, empty localStorage) → expect a single organizer row in the DB after the restore prompt, with `member_token` updated to the localhost value. No duplicate row.
