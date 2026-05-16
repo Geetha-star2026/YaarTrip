@@ -75,6 +75,7 @@ app/
     trips/restore-organizer/route.ts    Re-link organizer row when localStorage token lost (auth-gated)
     trips/confirm-destination/route.ts  Confirm destination (winner computed SERVER-SIDE from votes)
     trips/start-voting/route.ts         Organizer override: end ballot-building early (requires ≥1 destination)
+    trips/edit-group-size/route.ts      Organizer changes group_size in dates_open stage (range 2-20, must be ≥ current member count)
     members/join/route.ts               Join trip
     members/flag-conflict/route.ts      Member toggles window_conflict status (dates don't work for them)
     members/pass-proposing/route.ts     Member taps "I'm good with organizer's picks" during ballot-building
@@ -95,6 +96,7 @@ components/
     WidenDatesModal.tsx                 Organizer-only range picker to widen trip window (widen-only guardrail, ESC/click-outside)
     AddDestinationModal.tsx             Member ballot-building modal (name + 60-char pitch, click-outside close)
     BallotBuildingPanel.tsx             Ballot-building sub-phase UI (by-name rows, Add/Pass, organizer dismiss, Start-voting)
+    EditGroupSizeModal.tsx              Organizer adjusts group_size when actual joins differ (range 2-20)
   dates/
     DateCalendar.tsx                    Multi-month calendar with window highlight (renders all months in range)
     DateOverlapSurface.tsx              Ranked overlap windows + lock button with 5-state validation
@@ -179,6 +181,7 @@ No dark mode (cut from MVP).
 - Dashboard shows warning if member count != group_size
 - "Missing few. Please check" or "More members than original"
 - Lock dates button disabled on mismatch
+- Organizer can edit `group_size` (range 2–20) only while `stage = dates_open`. Server enforces bounds, stage, and `new_size ≥ current_member_count` (re-queried at request time, not trusted from client). Edit surface lives next to the dashboard mismatch banner — visible only to organizer, only when a mismatch exists.
 
 ### Booking Tracker
 - Gated until `stage = confirmed` — shows locked UI with explanation
